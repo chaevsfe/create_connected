@@ -9,6 +9,7 @@ import com.zurrtum.create.client.foundation.blockEntity.renderer.SmartBlockEntit
 import com.zurrtum.create.content.kinetics.base.IRotate;
 import com.zurrtum.create.content.kinetics.simpleRelays.SimpleKineticBlockEntity;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -31,7 +32,8 @@ public class ChainCogwheelRenderer extends EncasedSmallCogRenderer {
             Vec3 cameraPos,
             ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        Level level = SmartBlockEntityRenderer.extractBase(blockEntity, state, crumblingOverlay);
+        BlockEntityRenderState.extractBase(blockEntity, state, crumblingOverlay);
+        Level level = blockEntity.getLevel();
         CardinalLighting cardinalLighting = SmartBlockEntityRenderer.getCardinalLighting(level);
         BlockState blockState = blockEntity.getBlockState();
         Direction.Axis axis = KineticBlockEntityRenderer.getRotationAxisOf(blockState);

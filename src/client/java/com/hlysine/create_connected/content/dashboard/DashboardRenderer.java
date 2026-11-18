@@ -3,7 +3,6 @@ package com.hlysine.create_connected.content.dashboard;
 import com.hlysine.create_connected.content.dashboard.DashboardRenderer.DashboardRenderState;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import com.zurrtum.create.client.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.player.LocalPlayer;
@@ -53,7 +52,7 @@ public class DashboardRenderer implements BlockEntityRenderer<DashboardBlockEnti
         Vec3 cameraPos,
         @Nullable CrumblingOverlay crumblingOverlay
     ) {
-        SmartBlockEntityRenderer.extractBase(be, state, crumblingOverlay);
+        BlockEntityRenderState.extractBase(be, state, crumblingOverlay);
         SignText text = be.getText();
         Direction facing = be.getBlockState().getValue(DashboardBlock.FACING);
         state.yRot = Axis.YP.rotationDegrees(-facing.toYRot());

@@ -57,7 +57,8 @@ public class KineticBridgeRenderer implements BlockEntityRenderer<KineticBlockEn
         Vec3 cameraPos,
         @Nullable CrumblingOverlay crumblingOverlay
     ) {
-        Level level = SmartBlockEntityRenderer.extractBase(be, state, crumblingOverlay);
+        BlockEntityRenderState.extractBase(be, state, crumblingOverlay);
+        Level level = be.getLevel();
         state.blockState = be.getBlockState();
         Direction facing = state.blockState.getValue(BlockStateProperties.FACING);
         Direction modelFacing = isDestination ? facing : facing.getOpposite();

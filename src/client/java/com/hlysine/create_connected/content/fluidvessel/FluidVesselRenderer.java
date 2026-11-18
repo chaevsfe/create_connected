@@ -70,7 +70,8 @@ public class FluidVesselRenderer implements BlockEntityRenderer<FluidVesselBlock
     ) {
         state.fluid = null;
         state.boiler = null;
-        Level level = SmartBlockEntityRenderer.extractBase(be, state, crumblingOverlay);
+        BlockEntityRenderState.extractBase(be, state, crumblingOverlay);
+        Level level = be.getLevel();
         state.blockState = be.getBlockState();
         if (!be.isController()) {
             return;
