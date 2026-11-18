@@ -53,7 +53,8 @@ public class LinkedAnalogLeverRenderer implements BlockEntityRenderer<LinkedAnal
         Vec3 cameraPos,
         @Nullable CrumblingOverlay crumblingOverlay
     ) {
-        Level world = SmartBlockEntityRenderer.extractBase(be, state, crumblingOverlay);
+        BlockEntityRenderState.extractBase(be, state, crumblingOverlay);
+        Level world = be.getLevel();
         CardinalLighting cardinalLighting = SmartBlockEntityRenderer.getCardinalLighting(world);
         BlockState blockState = be.getBlockState();
         state.blockState = blockState;

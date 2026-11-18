@@ -3,7 +3,6 @@ package com.hlysine.create_connected.content.fancatalyst;
 import com.hlysine.create_connected.content.fancatalyst.FanCatalystRotatingHeadRenderer.FanCatalystRotatingHeadRenderState;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
-import com.zurrtum.create.client.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
 import net.minecraft.client.model.object.skull.SkullModelBase;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -57,7 +56,8 @@ public class FanCatalystRotatingHeadRenderer implements BlockEntityRenderer<FanC
         Vec3 cameraPos,
         @Nullable CrumblingOverlay crumblingOverlay
     ) {
-        Level level = SmartBlockEntityRenderer.extractBase(be, state, crumblingOverlay);
+        BlockEntityRenderState.extractBase(be, state, crumblingOverlay);
+        Level level = be.getLevel();
         state.animation = AnimationTickHolder.getRenderTime(level) % 360;
     }
 
