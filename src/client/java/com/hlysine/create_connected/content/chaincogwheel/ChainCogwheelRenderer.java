@@ -42,7 +42,8 @@ public class ChainCogwheelRenderer implements BlockEntityRenderer<SimpleKineticB
             Vec3 cameraPos,
             ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        Level level = SmartBlockEntityRenderer.extractBase(blockEntity, state, crumblingOverlay);
+        BlockEntityRenderState.extractBase(blockEntity, state, crumblingOverlay);
+        Level level = blockEntity.getLevel();
         CardinalLighting cardinalLighting = SmartBlockEntityRenderer.getCardinalLighting(level);
         BlockState blockState = blockEntity.getBlockState();
         Direction.Axis axis = KineticBlockEntityRenderer.getRotationAxisOf(blockState);
