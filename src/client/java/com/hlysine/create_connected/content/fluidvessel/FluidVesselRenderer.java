@@ -147,15 +147,14 @@ public class FluidVesselRenderer implements BlockEntityRenderer<FluidVesselBlock
     ) {
         Direction.Axis axis = be.getAxis();
         boolean[] occluded = be.boiler.occludedDirections;
-        List<Quaternionf> faces = new ArrayList<>(2);
+        List<Quaternionf> faces = new ArrayList<>(4);
+        List<Float> offsets = new ArrayList<>(4);
         for (Direction d : Iterate.horizontalDirections) {
             if (occluded[d.get2DDataValue()]) {
                 continue;
             }
-            if (d.getAxis() != axis) {
-                continue;
-            }
             faces.add(Axis.YP.rotationDegrees(-d.toYRot() - 90));
+            offsets.add((d.getAxis() == axis ? be.getHeight() : be.getWidth()) / 2f - 6 / 16f);
         }
         if (faces.isEmpty()) {
             return;
@@ -163,9 +162,9 @@ public class FluidVesselRenderer implements BlockEntityRenderer<FluidVesselBlock
         CardinalLighting cardinalLighting = SmartBlockEntityRenderer.getCardinalLighting(world);
         BoilerRenderState data = new BoilerRenderState();
         data.faces = faces;
+        data.gaugeOffsets = offsets;
         data.centerX = axis == Direction.Axis.X ? be.getHeight() / 2f : be.getWidth() / 2f;
         data.centerZ = axis == Direction.Axis.Z ? be.getHeight() / 2f : be.getWidth() / 2f;
-        data.gaugeOffsetX = be.getWidth() / 2f - 6 / 16f;
         data.xRot = KineticBlockEntityRenderer.getXRotateAngle(-145 * be.boiler.gauge.getValue(tickProgress) + 90);
         data.gauge = CachedBuffers.partial(AllPartialModels.BOILER_GAUGE, state.blockState)
             .cardinalLighting(cardinalLighting).light(state.lightCoords).extractRenderState();
@@ -202,16 +201,16 @@ public class FluidVesselRenderer implements BlockEntityRenderer<FluidVesselBlock
         public @UnknownNullability SuperByteBufferRenderState gaugeDial;
         public float centerX;
         public float centerZ;
-        public float gaugeOffsetX;
+        public @UnknownNullability List<Float> gaugeOffsets;
         public @Nullable Quaternionf xRot;
 
         public void submit(PoseStack matrices, SubmitNodeCollector queue) {
             matrices.pushPose();
             matrices.translate(centerX, 0.5f, centerZ);
-            for (Quaternionf yRot : faces) {
+            for (int i = 0; i < faces.size(); i++) {
                 matrices.pushPose();
-                matrices.mulPose(yRot);
-                matrices.translate(gaugeOffsetX - 0.5f, -0.5f, -0.5f);
+                matrices.mulPose(faces.get(i));
+                matrices.translate(gaugeOffsets.get(i) - 0.5f, -0.5f, -0.5f);
                 gauge.submit(matrices, queue);
                 if (xRot != null) {
                     matrices.rotateAround(xRot, 0, DIAL_PIVOT_Y, DIAL_PIVOT_Z);
