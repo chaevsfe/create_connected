@@ -1,5 +1,6 @@
 package com.hlysine.create_connected.content.inventorybridge;
 
+import com.hlysine.create_connected.content.inventoryaccessport.WrappedItemHandler;
 import com.hlysine.create_connected.registries.CCBlockEntityTypes;
 import com.zurrtum.create.content.equipment.wrench.IWrenchable;
 import com.zurrtum.create.foundation.block.IBE;
@@ -74,7 +75,8 @@ public class InventoryBridgeBlock extends Block
         Direction preferredFacing = null;
         for (Direction face : context.getNearestLookingDirections()) {
             BlockPos neighbourPos = context.getClickedPos().relative(face);
-            if (ItemHelper.getInventory(context.getLevel(), neighbourPos, null) != null) {
+            Container inventory = ItemHelper.getInventory(context.getLevel(), neighbourPos, null);
+            if (inventory != null && !(inventory instanceof WrappedItemHandler)) {
                 preferredFacing = face;
                 break;
             }
