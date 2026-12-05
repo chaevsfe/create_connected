@@ -11,7 +11,7 @@
   "advancement.create_connected.overstress_clutch.desc": "Доведите сеть до перегрузки, чтобы предохраняющее сцепление сделало свою работу",
   "advancement.create_connected.pulse_generator_infinite_loop": "Бесконечный цикл",
   "advancement.create_connected.pulse_generator_infinite_loop.desc": "Перегрузите последовательный генератор импульса неисправной программой\n§7(Секретное достижение)",
-  "advancement.create_connected.root": "Добро пожаловать в Create: Connected!",
+  "advancement.create_connected.root": "Добро пожаловать в Create Fly: Connected!",
   "advancement.create_connected.root.desc": "Тут есть приспособления на все случаи механизации",
   "advancement.create_connected.sequenced_pulse_generator": "С точностью до тика!",
   "advancement.create_connected.sequenced_pulse_generator.desc": "Разместите последовательный генератор импульса",
@@ -422,5 +422,5 @@
   "item.create_connected.vertical_parallel_gearbox": "Вертикальная параллельная угловая передача",
   "item.create_connected.vertical_six_way_gearbox": "Вертикальная шестисторонняя угловая передача",
   "item.create_connected.vertical_six_way_gearbox.tooltip.summary": "Угловая передача с выходами на _всех шести сторонах_. Верхний и нижний вращаются _в два раза медленнее_.",
-  "itemGroup.create_connected.main": "Create: Connected"
+  "itemGroup.create_connected.main": "Create Fly: Connected"
 }

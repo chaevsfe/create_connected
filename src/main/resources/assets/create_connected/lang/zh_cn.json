@@ -11,7 +11,7 @@
   "advancement.create_connected.overstress_clutch.desc": "触发过应力离合器",
   "advancement.create_connected.pulse_generator_infinite_loop": "无限循环",
   "advancement.create_connected.pulse_generator_infinite_loop.desc": "编入一个故障程序使可编程脉冲生成器过载\n§7（隐藏进度）",
-  "advancement.create_connected.root": "欢迎来到机械动力：创意传动",
+  "advancement.create_connected.root": "欢迎来到 Create Fly: Connected",
   "advancement.create_connected.root.desc": "适用于各种情况的小玩意儿",
   "advancement.create_connected.sequenced_pulse_generator": "算力至上",
   "advancement.create_connected.sequenced_pulse_generator.desc": "放置一个可编程脉冲生成器",
@@ -425,5 +425,5 @@
   "item.create_connected.vertical_parallel_gearbox": "竖直平行齿轮箱",
   "item.create_connected.vertical_six_way_gearbox": "竖直六向齿轮箱",
   "item.create_connected.vertical_six_way_gearbox.tooltip.summary": "_六个面_都有轴的齿轮箱。顶部和底部以_半速_旋转。",
-  "itemGroup.create_connected.main": "机械动力：创意传动"
+  "itemGroup.create_connected.main": "Create Fly: Connected"
 }

@@ -11,7 +11,7 @@
   "advancement.create_connected.overstress_clutch.desc": "Declanșează un Ambreiaj Suprasolicitat",
   "advancement.create_connected.pulse_generator_infinite_loop": "Buclă Infinită",
   "advancement.create_connected.pulse_generator_infinite_loop.desc": "Suprascrie un generator de pulsuri separate cu un program de buggy\n§7(Avans idden)",
-  "advancement.create_connected.root": "Bun venit la Creare: Conectat",
+  "advancement.create_connected.root": "Bun venit la Create Fly: Connected",
   "advancement.create_connected.root.desc": "Gadget-uri pentru toate situațiile",
   "advancement.create_connected.sequenced_pulse_generator": "Supremație computațională",
   "advancement.create_connected.sequenced_pulse_generator.desc": "Plasați în jos un generator de pulsuri sechestrat",

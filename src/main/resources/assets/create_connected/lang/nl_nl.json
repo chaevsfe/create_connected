@@ -11,7 +11,7 @@
   "advancement.create_connected.overstress_clutch.desc": "Activeer een Overbelastingskoppeling",
   "advancement.create_connected.pulse_generator_infinite_loop": "Oneindige Lus",
   "advancement.create_connected.pulse_generator_infinite_loop.desc": "Overlaad een Sequentiële Pulsgenerator met een buggy programma\n§7(Verborgen Voortgang)",
-  "advancement.create_connected.root": "Welkom bij Create: Connected",
+  "advancement.create_connected.root": "Welkom bij Create Fly: Connected",
   "advancement.create_connected.root.desc": "Gadgets voor alle situaties",
   "advancement.create_connected.sequenced_pulse_generator": "Computatieve Overmacht",
   "advancement.create_connected.sequenced_pulse_generator.desc": "Plaats een Sequentiële Pulsgenerator",
@@ -275,5 +275,5 @@
   "item.create_connected.vertical_parallel_gearbox": "Verticale Parallelle Versnellingsbak",
   "item.create_connected.vertical_six_way_gearbox": "Verticale 6-zijdige Versnellingsbak",
   "item.create_connected.vertical_six_way_gearbox.tooltip.summary": "Een versnellingsbak met drijfassen op _alle 6 de zijden_. Boven- en onderkant draaien op _halve snelheid_.",
-  "itemGroup.create_connected.main": "Creëer: Verbonden"
+  "itemGroup.create_connected.main": "Create Fly: Connected"
 }
