@@ -8,6 +8,7 @@ import com.zurrtum.create.content.redstone.DirectedDirectionalBlock;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.behaviour.inventory.CapManipulationBehaviourBase;
 import com.zurrtum.create.foundation.blockEntity.behaviour.inventory.InvManipulationBehaviour;
+import com.zurrtum.create.foundation.blockEntity.behaviour.inventory.VersionedInventory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
@@ -107,9 +108,12 @@ public class InventoryAccessPortBlockEntity extends SmartBlockEntity {
         return handler;
     }
 
-    private class InventoryAccessHandler implements WrappedItemHandler {
+    private class InventoryAccessHandler implements WrappedItemHandler, VersionedInventory {
 
         private final ThreadLocal<Boolean> recursionGuard = ThreadLocal.withInitial(() -> false);
+        private final int id = idGenerator.getAndIncrement();
+        private final SeenVersion seenTarget = new SeenVersion();
+        private int version;
 
         private <T> T preventRecursion(Supplier<T> value, T defaultValue) {
             if (recursionGuard.get())
@@ -120,6 +124,33 @@ public class InventoryAccessPortBlockEntity extends SmartBlockEntity {
             } finally {
                 recursionGuard.set(false);
             }
+        }
+
+        @Override
+        public int getId() {
+            return id;
+        }
+
+        @Override
+        public int getVersion() {
+            if (recursionGuard.get())
+                return untrackedVersion();
+            recursionGuard.set(true);
+            try {
+                Container handler = getConnectedContainer();
+                if (!SeenVersion.isTrackable(handler))
+                    return untrackedVersion();
+                if (seenTarget.update(handler))
+                    version++;
+                return version;
+            } finally {
+                recursionGuard.set(false);
+            }
+        }
+
+        private int untrackedVersion() {
+            seenTarget.forget();
+            return ++version;
         }
 
         @Override
