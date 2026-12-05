@@ -11,7 +11,7 @@
   "advancement.create_connected.overstress_clutch.desc": "Aşırı Stres Debriyajını Tetikleyin",
   "advancement.create_connected.pulse_generator_infinite_loop": "Sonsuz Döngü",
   "advancement.create_connected.pulse_generator_infinite_loop.desc": "Hatalı bir programla Sıralı Darbe Jeneratörünü aşırı yükleme\n§7(Gizli İlerleme)",
-  "advancement.create_connected.root": "Hoş geldiniz Create: Connected",
+  "advancement.create_connected.root": "Hoş geldiniz Create Fly: Connected",
   "advancement.create_connected.root.desc": "Her duruma uygun araçlar",
   "advancement.create_connected.sequenced_pulse_generator": "Hesaplama Üstünlüğü",
   "advancement.create_connected.sequenced_pulse_generator.desc": "Sıralı Darbe Jeneratörü yerleştirin",

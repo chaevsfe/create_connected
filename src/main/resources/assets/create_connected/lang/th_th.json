@@ -9,7 +9,7 @@
   "advancement.create_connected.overstress_clutch.desc": "กระตุ้นคลัตช์ที่ตึงเกินไป",
   "advancement.create_connected.pulse_generator_infinite_loop": "วงจรอนันต์",
   "advancement.create_connected.pulse_generator_infinite_loop.desc": "โอเวอร์โหลดเครื่องกำเนิดพัลส์แบบเรียงลำดับด้วยโปรแกรมที่มีข้อบกพร่อง\n§7 (การพัฒนาที่ซ่อนเร้น)",
-  "advancement.create_connected.root": "ยินดีต้อนรับสู่ Create: Connected",
+  "advancement.create_connected.root": "ยินดีต้อนรับสู่ Create Fly: Connected",
   "advancement.create_connected.root.desc": "แกดเจ็ตสำหรับทุกสถานการณ์",
   "advancement.create_connected.sequenced_pulse_generator": "ความเหนือกว่าในการคำนวณ",
   "advancement.create_connected.sequenced_pulse_generator.desc": "วางเครื่องกำเนิดพัลส์แบบเรียงลำดับลง",
