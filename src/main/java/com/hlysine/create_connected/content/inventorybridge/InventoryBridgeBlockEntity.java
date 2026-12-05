@@ -1,5 +1,6 @@
 package com.hlysine.create_connected.content.inventorybridge;
 
+import com.hlysine.create_connected.content.inventoryaccessport.SeenVersion;
 import com.hlysine.create_connected.content.inventoryaccessport.WrappedItemHandler;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.api.packager.InventoryIdentifier;
@@ -10,6 +11,7 @@ import com.zurrtum.create.foundation.blockEntity.behaviour.filtering.ServerFilte
 import com.zurrtum.create.foundation.blockEntity.behaviour.filtering.ServerSidedFilteringBehaviour;
 import com.zurrtum.create.foundation.blockEntity.behaviour.inventory.CapManipulationBehaviourBase;
 import com.zurrtum.create.foundation.blockEntity.behaviour.inventory.InvManipulationBehaviour;
+import com.zurrtum.create.foundation.blockEntity.behaviour.inventory.VersionedInventory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.Container;
@@ -204,9 +206,17 @@ public class InventoryBridgeBlockEntity extends SmartBlockEntity {
         return true;
     }
 
-    private class InventoryBridgeHandler implements WrappedItemHandler {
+    private class InventoryBridgeHandler implements WrappedItemHandler, VersionedInventory {
 
         private final ThreadLocal<Boolean> recursionGuard = ThreadLocal.withInitial(() -> false);
+        private final int id = idGenerator.getAndIncrement();
+        private final SeenVersion seenNegative = new SeenVersion();
+        private final SeenVersion seenPositive = new SeenVersion();
+        @Nullable
+        private ItemStack seenNegativeFilter;
+        @Nullable
+        private ItemStack seenPositiveFilter;
+        private int version;
 
         private <T> T preventRecursion(Supplier<T> value, T defaultValue) {
             if (recursionGuard.get())
@@ -217,6 +227,52 @@ public class InventoryBridgeBlockEntity extends SmartBlockEntity {
             } finally {
                 recursionGuard.set(false);
             }
+        }
+
+        @Override
+        public int getId() {
+            return id;
+        }
+
+        @Override
+        public int getVersion() {
+            if (recursionGuard.get())
+                return untrackedVersion();
+            recursionGuard.set(true);
+            try {
+                Container handler1 = getNegativeHandler();
+                Container handler2 = getPositiveHandler();
+                if (!SeenVersion.isTrackable(handler1) || !SeenVersion.isTrackable(handler2))
+                    return untrackedVersion();
+                boolean changed = seenNegative.update(handler1);
+                changed |= seenPositive.update(handler2);
+                changed |= updateSeenFilters();
+                if (changed)
+                    version++;
+                return version;
+            } finally {
+                recursionGuard.set(false);
+            }
+        }
+
+        private boolean updateSeenFilters() {
+            ItemStack negative = negativeFilter.getFilter();
+            ItemStack positive = positiveFilter.getFilter();
+            if (seenNegativeFilter != null && seenPositiveFilter != null
+                    && ItemStack.matches(seenNegativeFilter, negative)
+                    && ItemStack.matches(seenPositiveFilter, positive))
+                return false;
+            seenNegativeFilter = negative.copy();
+            seenPositiveFilter = positive.copy();
+            return true;
+        }
+
+        private int untrackedVersion() {
+            seenNegative.forget();
+            seenPositive.forget();
+            seenNegativeFilter = null;
+            seenPositiveFilter = null;
+            return ++version;
         }
 
         @Override
