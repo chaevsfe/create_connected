@@ -11,7 +11,7 @@
   "advancement.create_connected.overstress_clutch.desc": "Уключыце счапленне перанапружання",
   "advancement.create_connected.pulse_generator_infinite_loop": "Бясконцая пятля",
   "advancement.create_connected.pulse_generator_infinite_loop.desc": "Перагрузіце генератар паслядоўных імпульсаў праграмай з памылкамі\n§7 (Схаванае прасоўванне)",
-  "advancement.create_connected.root": "Вітаем у Create: Connected",
+  "advancement.create_connected.root": "Вітаем у Create Fly: Connected",
   "advancement.create_connected.root.desc": "Гаджэты для любых сітуацый",
   "advancement.create_connected.sequenced_pulse_generator": "Вылічальная перавага",
   "advancement.create_connected.sequenced_pulse_generator.desc": "Размясціце паслядоўны генератар імпульсаў",
@@ -297,5 +297,5 @@
   "item.create_connected.vertical_parallel_gearbox": "Вертыкальны паралельны рэдуктар",
   "item.create_connected.vertical_six_way_gearbox": "Вертыкальная 6-ступеністая скрынка перадач",
   "item.create_connected.vertical_six_way_gearbox.tooltip.summary": "Скрынка перадач з валамі з усіх 6 бакоў. Верх і ніз круцяцца на палавіннай хуткасці.",
-  "itemGroup.create_connected.main": "Create: Connected"
+  "itemGroup.create_connected.main": "Create Fly: Connected"
 }

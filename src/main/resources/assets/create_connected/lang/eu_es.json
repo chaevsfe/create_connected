@@ -11,7 +11,7 @@
   "advancement.create_connected.overstress_clutch.desc": "Aktibatu gehiegizko enbragea",
   "advancement.create_connected.pulse_generator_infinite_loop": "Begizta infinitua",
   "advancement.create_connected.pulse_generator_infinite_loop.desc": "Gainkargatu sekuentziatutako pultsu-sorgailu bat akatsen programa batekin\n§7(Ezkutuko Aurrerapena)",
-  "advancement.create_connected.root": "Ongi etorri Create: Connected",
+  "advancement.create_connected.root": "Ongi etorri Create Fly: Connected",
   "advancement.create_connected.root.desc": "Egoera guztietarako gadgetak",
   "advancement.create_connected.sequenced_pulse_generator": "Konputazio nagusitasuna",
   "advancement.create_connected.sequenced_pulse_generator.desc": "Jarri pultsu-sorgailu sekuentziatu bat",
