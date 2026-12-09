@@ -56,19 +56,20 @@ Upstream textures edited from Create's textures (recoloured, or built with
 parts of Create's textures), whose Create parts stay under Create's terms: the
 clutch, gearshift and brake textures in textures/block/ (inverted_clutch_*,
 inverted_gearshift_*, overstress_clutch_*, centrifugal_clutch_*,
-freewheel_clutch_* and brake_*), from Create's clutch and gearshift textures;
-gearbox.png, brass_gearbox_top.png and brass_gearbox_bottom.png, from Create's
-gearbox and brass gearbox textures; encased_chain_cogwheel.png, from Create's
-encased chain drive texture; the inventory access port and inventory bridge
-textures, from Create's threshold switch, smart observer and brass tunnel
-textures; the kinetic battery textures (textures/block/kinetic_battery/), from
-Create's threshold switch textures; the sequenced pulse generator textures,
-from Create's pulse repeater textures; the brass chute textures
-(brass_chute*.png), from Create's chute, brass block and brass tunnel textures;
-the dashboard textures, from Create's contraption controls and brass casing
-textures; the kinetic bridge textures and fan_catalyst_core.png, whose frames
-come from Create's brass door and brass block textures; sanding_catalyst.png
-and seething_catalyst.png, which hold parts of Create's sail canvas texture;
+freewheel_clutch_* and brake_*), from Create's clutch, gearshift and gauge
+textures; gearbox.png, brass_gearbox_top.png and brass_gearbox_bottom.png, from
+Create's gearbox and brass gearbox textures; encased_chain_cogwheel.png, from
+Create's encased chain drive texture; the inventory access port and inventory
+bridge textures, from Create's threshold switch, smart observer and brass
+tunnel textures; the kinetic battery textures
+(textures/block/kinetic_battery/), from Create's threshold switch textures; the
+sequenced pulse generator textures, from Create's pulse repeater textures; the
+brass chute textures (brass_chute*.png), from Create's chute, brass block,
+brass tunnel and brass casing textures; the dashboard textures, from Create's
+contraption controls and brass casing textures; the kinetic bridge textures and
+fan_catalyst_core.png, whose frames come from Create's brass door and brass
+block textures; sanding_catalyst.png and seething_catalyst.png, which hold
+parts of Create's sail canvas texture;
 textures/item/redstone_link_wildcard.png, from Create's crafter slot cover
 texture; and textures/gui/sequencer.png, built from parts of Create's sequenced
 gearshift screen texture.
@@ -98,9 +99,11 @@ Create's terms.
 From Minecraft, the property of Mojang Studios: textures/block/creeper.png and
 dragon.png, the same images as Minecraft's creeper and ender dragon entity
 textures; textures/item/music_disc_elevator.png and music_disc_interlude.png,
-edited from Minecraft's music disc textures; and the cherry and bamboo window
+edited from Minecraft's music disc textures; the cherry and bamboo window
 textures (textures/block/cherry_window*.png and bamboo_window*.png), whose
-frames hold parts of Minecraft's cherry planks and bamboo planks textures.
+frames hold parts of Minecraft's cherry planks and bamboo planks textures; and
+textures/block/fan_catalyst_core.png, whose inside holds parts of Minecraft's
+iron bars texture.
 
 The mod icon, create_connected_fly_icon.png, was rendered for this port from
 upstream's textures/block/centrifugal_clutch_on.png (see above) and Create's
