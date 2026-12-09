@@ -41,6 +41,70 @@ Forecast - Elevator", both by Kevin MacLeod, unmodified. Upstream credits them:
   Licensed under Creative Commons: By Attribution 3.0 License
   http://creativecommons.org/licenses/by/3.0/
 
+Create and Minecraft assets
+---------------------------
+Some of upstream's textures, models and texts are the same as, edited from, or
+hold parts of assets of Create (https://github.com/Creators-of-Create/Create)
+or of Minecraft, and the licence below does not cover those parts; this port
+redistributes them as part of upstream's assets. Create's assets are All Rights
+Reserved by The Create Team / The Creators of Create (Create's licence, shipped
+in Create Fly as licenses/Create-LICENSE), and the parts that come from Create
+stay under Create's terms. Minecraft's assets remain the property of Mojang
+Studios. Paths of upstream's assets below are under assets/create_connected/.
+
+Upstream textures edited from Create's textures (recoloured, or built with
+parts of Create's textures), whose Create parts stay under Create's terms: the
+clutch, gearshift and brake textures in textures/block/ (inverted_clutch_*,
+inverted_gearshift_*, overstress_clutch_*, centrifugal_clutch_*,
+freewheel_clutch_* and brake_*), from Create's clutch and gearshift textures;
+gearbox.png, brass_gearbox_top.png and brass_gearbox_bottom.png, from Create's
+gearbox and brass gearbox textures; encased_chain_cogwheel.png, from Create's
+encased chain drive texture; the inventory access port and inventory bridge
+textures, from Create's threshold switch, smart observer and brass tunnel
+textures; the kinetic battery textures (textures/block/kinetic_battery/), from
+Create's threshold switch textures; the sequenced pulse generator textures,
+from Create's pulse repeater textures; the brass chute textures
+(brass_chute*.png), from Create's chute, brass block and brass tunnel textures;
+the dashboard textures, from Create's contraption controls and brass casing
+textures; the kinetic bridge textures and fan_catalyst_core.png, whose frames
+come from Create's brass door and brass block textures; sanding_catalyst.png
+and seething_catalyst.png, which hold parts of Create's sail canvas texture;
+textures/item/redstone_link_wildcard.png, from Create's crafter slot cover
+texture; and textures/gui/sequencer.png, built from parts of Create's sequenced
+gearshift screen texture.
+
+Elements of block and item models under models/block/ are the same boxes, with
+the same texture coordinates, as elements of Create's block models, and stay
+under Create's terms: the brass chute models are Create's chute models; the
+item models of the brake and of the centrifugal, freewheel and overstress
+clutches are Create's clutch item model; and the models of the brass, parallel
+and six-way gearboxes, the inventory access port and inventory bridge, the
+kinetic battery, the dashboard, the crank wheels, the encased chain cogwheel
+and the fluid vessel windows reuse boxes of Create's gearbox, clutch,
+gearshift, threshold switch, contraption controls, cogwheel, large cogwheel,
+display board, encased chain drive and fluid tank models.
+
+Some of upstream's texts in lang/ repeat Create's own texts word for word, in
+English and in several of the translations: the ponder texts for the brass
+chute and some of those for the chain cogwheel, crank wheel, dashboard, linked
+transmitter, parallel gearbox and sequenced pulse generator, the copycat
+blocks' tooltips and the kinetic bridge's placement message. They stay under
+Create's terms.
+
+From Minecraft, the property of Mojang Studios: textures/block/creeper.png and
+dragon.png, the same images as Minecraft's creeper and ender dragon entity
+textures; textures/item/music_disc_elevator.png and music_disc_interlude.png,
+edited from Minecraft's music disc textures; and the cherry and bamboo window
+textures (textures/block/cherry_window*.png and bamboo_window*.png), whose
+frames hold parts of Minecraft's cherry planks and bamboo planks textures.
+
+The mod icon, create_connected_fly_icon.png, was rendered for this port from
+upstream's textures/block/centrifugal_clutch_on.png (see above) and Create's
+gearbox, andesite funnel frame and shaft textures
+(assets/create/textures/block/gearbox.png, funnel/andesite_funnel_frame.png,
+axis.png and axis_top.png); the parts that come from Create stay under Create's
+terms.
+
 Licence
 -------
 The original work is licensed under the GNU Affero General Public License v3.0 or later (AGPL-3.0-or-later),
