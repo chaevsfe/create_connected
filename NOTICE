@@ -83,7 +83,12 @@ and six-way gearboxes, the inventory access port and inventory bridge, the
 kinetic battery, the dashboard, the crank wheels, the encased chain cogwheel
 and the fluid vessel windows reuse boxes of Create's gearbox, clutch,
 gearshift, threshold switch, contraption controls, cogwheel, large cogwheel,
-display board, encased chain drive and fluid tank models.
+display board, encased chain drive and fluid tank models. The fluid vessel
+models without windows, the copycat board, box and catwalk models, the kinetic
+bridge item model, the sequenced pulse generator models and the handles in the
+crank wheel models also reuse boxes of Create's fluid tank, copycat panel,
+half shaft, pulse repeater, powered latch and hand crank models, and stay
+under Create's terms.
 
 The encased chain cogwheel models in the built-in fly_6092_chain_cogwheel
 resource pack (resourcepacks/fly_6092_chain_cogwheel/), made for this port from
