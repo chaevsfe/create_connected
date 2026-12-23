@@ -447,12 +447,21 @@ public class InventoryBridgeBlockEntity extends SmartBlockEntity {
                 Container handler2 = getPositiveHandler();
                 if (handler1 == null && handler2 == null)
                     return false;
-                if (handler1 == null)
-                    return allowsPositiveOnly(stack) && handler2.canPlaceItem(slot, stack);
-                if (handler2 == null)
-                    return allowsNegativeOnly(stack) && handler1.canPlaceItem(slot, stack);
+                if (handler1 == null) {
+                    ItemStack present = handler2.getItem(slot);
+                    return allowsPositiveOnly(stack) && (present.isEmpty() || allowsPositiveOnly(present))
+                            && handler2.canPlaceItem(slot, stack);
+                }
+                if (handler2 == null) {
+                    ItemStack present = handler1.getItem(slot);
+                    return allowsNegativeOnly(stack) && (present.isEmpty() || allowsNegativeOnly(present))
+                            && handler1.canPlaceItem(slot, stack);
+                }
                 int size1 = handler1.getContainerSize();
                 if (!allowsCombined(stack, slot, size1))
+                    return false;
+                ItemStack present = slot < size1 ? handler1.getItem(slot) : handler2.getItem(slot - size1);
+                if (!present.isEmpty() && !allowsCombined(present, slot, size1))
                     return false;
                 return slot < size1 ? handler1.canPlaceItem(slot, stack)
                         : handler2.canPlaceItem(slot - size1, stack);
