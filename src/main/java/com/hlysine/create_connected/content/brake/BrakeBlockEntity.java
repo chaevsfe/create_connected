@@ -1,6 +1,7 @@
 package com.hlysine.create_connected.content.brake;
 
 import com.hlysine.create_connected.config.CCConfigs;
+import com.hlysine.create_connected.config.CServer;
 import com.hlysine.create_connected.foundation.advancement.AdvancementBehaviour;
 import com.hlysine.create_connected.foundation.advancement.CCAdvancements;
 import com.hlysine.create_connected.registries.CCBlocks;
@@ -40,7 +41,7 @@ public class BrakeBlockEntity extends SplitShaftBlockEntity {
         if (!getBlockState().getValue(POWERED)) {
             return super.calculateStressApplied();
         }
-        float impact = CCConfigs.server().brakeActiveStress.getF();
+        float impact = CServer.BrakeActiveStress.get().floatValue();
         this.lastStressApplied = impact;
         return impact;
     }
@@ -54,7 +55,7 @@ public class BrakeBlockEntity extends SplitShaftBlockEntity {
 
             DoubleSupplier stressSupplier = CCConfigs.server().stressValues.getImpact(CCBlocks.BRAKE);
             double unpoweredStress = stressSupplier == null ? 0 : stressSupplier.getAsDouble();
-            double poweredStress = CCConfigs.server().brakeActiveStress.get();
+            double poweredStress = CServer.BrakeActiveStress.get();
             boolean isBraking = getBlockState().getValue(POWERED) == (poweredStress >= unpoweredStress);
             if (unpoweredStress == poweredStress) {
                 isBraking = unpoweredStress > 0;
