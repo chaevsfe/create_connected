@@ -15,6 +15,7 @@ import com.zurrtum.create.foundation.blockEntity.behaviour.inventory.VersionedIn
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.Container;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -25,6 +26,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.function.Supplier;
+import java.util.function.ToIntFunction;
 
 import static com.hlysine.create_connected.content.inventorybridge.InventoryBridgeBlock.ATTACHED_NEGATIVE;
 import static com.hlysine.create_connected.content.inventorybridge.InventoryBridgeBlock.ATTACHED_POSITIVE;
@@ -217,6 +219,8 @@ public class InventoryBridgeBlockEntity extends SmartBlockEntity {
         @Nullable
         private ItemStack seenPositiveFilter;
         private int version;
+        @Nullable
+        private Container lastRead;
 
         private <T> T preventRecursion(Supplier<T> value, T defaultValue) {
             if (recursionGuard.get())
@@ -315,6 +319,7 @@ public class InventoryBridgeBlockEntity extends SmartBlockEntity {
                     return allowsNegativeOnly(stack) ? stack : ItemStack.EMPTY;
                 }
                 int size1 = handler1.getContainerSize();
+                lastRead = slot < size1 ? handler1 : handler2;
                 ItemStack stack = slot < size1 ? handler1.getItem(slot) : handler2.getItem(slot - size1);
                 return allowsCombined(stack, slot, size1) ? stack : ItemStack.EMPTY;
             }, ItemStack.EMPTY);
@@ -385,28 +390,38 @@ public class InventoryBridgeBlockEntity extends SmartBlockEntity {
 
         @Override
         public int getMaxStackSize() {
-            return preventRecursion(() -> {
-                Container handler1 = getNegativeHandler();
-                Container handler2 = getPositiveHandler();
-                if (handler1 == null && handler2 == null)
-                    return 0;
-                if (handler1 == null)
-                    return handler2.getMaxStackSize();
-                return handler1.getMaxStackSize();
-            }, 0);
+            return getLimit(Container::getMaxStackSize);
         }
 
         @Override
         public int getMaxStackSize(ItemStack stack) {
+            return getLimit(handler -> handler.getMaxStackSize(stack));
+        }
+
+        private int getLimit(ToIntFunction<Container> limit) {
             return preventRecursion(() -> {
                 Container handler1 = getNegativeHandler();
                 Container handler2 = getPositiveHandler();
                 if (handler1 == null && handler2 == null)
                     return 0;
                 if (handler1 == null)
-                    return handler2.getMaxStackSize(stack);
-                return handler1.getMaxStackSize(stack);
+                    return limit.applyAsInt(handler2);
+                if (handler2 == null || lastRead == handler1)
+                    return limit.applyAsInt(handler1);
+                if (lastRead == handler2)
+                    return limit.applyAsInt(handler2);
+                return Math.min(limit.applyAsInt(handler1), limit.applyAsInt(handler2));
             }, 0);
+        }
+
+        @Override
+        public int insertExist(ItemStack stack, int maxAmount) {
+            Container handler1 = getNegativeHandler();
+            Container handler2 = getPositiveHandler();
+            if (handler1 != null && handler2 != null
+                    && handler1.getMaxStackSize(stack) != handler2.getMaxStackSize(stack))
+                return insert(stack, maxAmount);
+            return WrappedItemHandler.super.insertExist(stack, maxAmount);
         }
 
         @Override
@@ -450,12 +465,12 @@ public class InventoryBridgeBlockEntity extends SmartBlockEntity {
                 if (handler1 == null) {
                     ItemStack present = handler2.getItem(slot);
                     return allowsPositiveOnly(stack) && (present.isEmpty() || allowsPositiveOnly(present))
-                            && handler2.canPlaceItem(slot, stack);
+                            && accepts(handler2, slot, stack, InventoryBridgeBlock.getPositiveTarget(getBlockState()));
                 }
                 if (handler2 == null) {
                     ItemStack present = handler1.getItem(slot);
                     return allowsNegativeOnly(stack) && (present.isEmpty() || allowsNegativeOnly(present))
-                            && handler1.canPlaceItem(slot, stack);
+                            && accepts(handler1, slot, stack, InventoryBridgeBlock.getNegativeTarget(getBlockState()));
                 }
                 int size1 = handler1.getContainerSize();
                 if (!allowsCombined(stack, slot, size1))
@@ -463,9 +478,15 @@ public class InventoryBridgeBlockEntity extends SmartBlockEntity {
                 ItemStack present = slot < size1 ? handler1.getItem(slot) : handler2.getItem(slot - size1);
                 if (!present.isEmpty() && !allowsCombined(present, slot, size1))
                     return false;
-                return slot < size1 ? handler1.canPlaceItem(slot, stack)
-                        : handler2.canPlaceItem(slot - size1, stack);
+                return slot < size1
+                        ? accepts(handler1, slot, stack, InventoryBridgeBlock.getNegativeTarget(getBlockState()))
+                        : accepts(handler2, slot - size1, stack, InventoryBridgeBlock.getPositiveTarget(getBlockState()));
             }, false);
+        }
+
+        private boolean accepts(Container handler, int slot, ItemStack stack, Direction side) {
+            return handler.canPlaceItem(slot, stack) && (!(handler instanceof WorldlyContainer sided)
+                    || sided.canPlaceItemThroughFace(slot, stack, side.getOpposite()));
         }
     }
 }
