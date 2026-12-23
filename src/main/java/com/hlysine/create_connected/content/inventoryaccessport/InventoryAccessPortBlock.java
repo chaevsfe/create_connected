@@ -59,7 +59,9 @@ public class InventoryAccessPortBlock extends DirectedDirectionalBlock
     @Nullable
     public WorldlyContainer getContainer(BlockState state, LevelAccessor world, BlockPos pos) {
         Container inventory = getInventory(state, world, pos, null, null);
-        return inventory == null ? null : new SidedInventoryWrapper(inventory);
+        if (inventory == null || inventory instanceof StorageAwareHandler handler && handler.getStorage() != null)
+            return null;
+        return new SidedInventoryWrapper(inventory);
     }
 
     @Override

@@ -1,6 +1,7 @@
 package com.hlysine.create_connected.content.inventorybridge;
 
 import com.hlysine.create_connected.content.inventoryaccessport.SeenVersion;
+import com.hlysine.create_connected.content.inventoryaccessport.StorageAwareHandler;
 import com.hlysine.create_connected.content.inventoryaccessport.WrappedItemHandler;
 import com.hlysine.create_connected.content.inventoryaccessport.WrappedItemStorage;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
@@ -13,6 +14,7 @@ import com.zurrtum.create.foundation.blockEntity.behaviour.filtering.ServerSided
 import com.zurrtum.create.foundation.blockEntity.behaviour.inventory.CapManipulationBehaviourBase;
 import com.zurrtum.create.foundation.blockEntity.behaviour.inventory.InvManipulationBehaviour;
 import com.zurrtum.create.foundation.blockEntity.behaviour.inventory.VersionedInventory;
+import com.zurrtum.create.infrastructure.transfer.InventoryWrapper;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.CombinedStorage;
@@ -31,7 +33,6 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
 
 import static com.hlysine.create_connected.content.inventorybridge.InventoryBridgeBlock.ATTACHED_NEGATIVE;
@@ -255,9 +256,8 @@ public class InventoryBridgeBlockEntity extends SmartBlockEntity {
         return true;
     }
 
-    private class InventoryBridgeHandler implements WrappedItemHandler, VersionedInventory {
+    private class InventoryBridgeHandler extends StorageAwareHandler implements VersionedInventory {
 
-        private final ThreadLocal<Boolean> recursionGuard = ThreadLocal.withInitial(() -> false);
         private final int id = idGenerator.getAndIncrement();
         private final SeenVersion seenNegative = new SeenVersion();
         private final SeenVersion seenPositive = new SeenVersion();
@@ -269,15 +269,13 @@ public class InventoryBridgeBlockEntity extends SmartBlockEntity {
         @Nullable
         private Container lastRead;
 
-        private <T> T preventRecursion(Supplier<T> value, T defaultValue) {
-            if (recursionGuard.get())
-                return defaultValue;
-            recursionGuard.set(true);
-            try {
-                return value.get();
-            } finally {
-                recursionGuard.set(false);
-            }
+        @Override
+        @Nullable
+        protected Container findStorage() {
+            if (!isStorage(getNegativeHandler()) && !isStorage(getPositiveHandler()))
+                return null;
+            Storage<ItemVariant> storage = combineStorages();
+            return storage == null ? null : InventoryWrapper.of(storage);
         }
 
         @Override
@@ -287,10 +285,9 @@ public class InventoryBridgeBlockEntity extends SmartBlockEntity {
 
         @Override
         public int getVersion() {
-            if (recursionGuard.get())
+            if (isRecursing())
                 return untrackedVersion();
-            recursionGuard.set(true);
-            try {
+            return preventRecursion(() -> {
                 Container handler1 = getNegativeHandler();
                 Container handler2 = getPositiveHandler();
                 if (!SeenVersion.isTrackable(handler1) || !SeenVersion.isTrackable(handler2))
@@ -301,9 +298,7 @@ public class InventoryBridgeBlockEntity extends SmartBlockEntity {
                 if (changed)
                     version++;
                 return version;
-            } finally {
-                recursionGuard.set(false);
-            }
+            }, 0);
         }
 
         private boolean updateSeenFilters() {
@@ -358,16 +353,16 @@ public class InventoryBridgeBlockEntity extends SmartBlockEntity {
                 if (handler1 == null && handler2 == null)
                     return ItemStack.EMPTY;
                 if (handler1 == null) {
-                    ItemStack stack = handler2.getItem(slot);
+                    ItemStack stack = readSlot(handler2, slot);
                     return allowsPositiveOnly(stack) ? stack : ItemStack.EMPTY;
                 }
                 if (handler2 == null) {
-                    ItemStack stack = handler1.getItem(slot);
+                    ItemStack stack = readSlot(handler1, slot);
                     return allowsNegativeOnly(stack) ? stack : ItemStack.EMPTY;
                 }
                 int size1 = handler1.getContainerSize();
                 lastRead = slot < size1 ? handler1 : handler2;
-                ItemStack stack = slot < size1 ? handler1.getItem(slot) : handler2.getItem(slot - size1);
+                ItemStack stack = slot < size1 ? readSlot(handler1, slot) : readSlot(handler2, slot - size1);
                 return allowsCombined(stack, slot, size1) ? stack : ItemStack.EMPTY;
             }, ItemStack.EMPTY);
         }
@@ -419,21 +414,21 @@ public class InventoryBridgeBlockEntity extends SmartBlockEntity {
                 if (handler1 == null && handler2 == null)
                     return null;
                 if (handler1 == null) {
-                    handler2.setItem(slot, stack);
+                    writeSlot(handler2, slot, stack);
                     renewComposter(positiveInventory);
                     return null;
                 }
                 if (handler2 == null) {
-                    handler1.setItem(slot, stack);
+                    writeSlot(handler1, slot, stack);
                     renewComposter(negativeInventory);
                     return null;
                 }
                 int size1 = handler1.getContainerSize();
                 if (slot < size1) {
-                    handler1.setItem(slot, stack);
+                    writeSlot(handler1, slot, stack);
                     renewComposter(negativeInventory);
                 } else {
-                    handler2.setItem(slot - size1, stack);
+                    writeSlot(handler2, slot - size1, stack);
                     renewComposter(positiveInventory);
                 }
                 return null;
@@ -470,9 +465,9 @@ public class InventoryBridgeBlockEntity extends SmartBlockEntity {
         public int insertExist(ItemStack stack, int maxAmount) {
             Container handler1 = getNegativeHandler();
             Container handler2 = getPositiveHandler();
-            if (handler1 == null || handler2 == null
+            if (handler1 == null || handler2 == null || isStorage(handler1) || isStorage(handler2)
                     || handler1.getMaxStackSize(stack) == handler2.getMaxStackSize(stack))
-                return WrappedItemHandler.super.insertExist(stack, maxAmount);
+                return super.insertExist(stack, maxAmount);
             int remaining = maxAmount;
             for (int i = 0, size = getContainerSize(); i < size && remaining > 0; i++) {
                 ItemStack present = getItem(i);
@@ -497,9 +492,9 @@ public class InventoryBridgeBlockEntity extends SmartBlockEntity {
                 Container handler1 = getNegativeHandler();
                 Container handler2 = getPositiveHandler();
                 if (handler1 != null)
-                    handler1.setChanged();
+                    markChanged(handler1);
                 if (handler2 != null)
-                    handler2.setChanged();
+                    markChanged(handler2);
                 return null;
             }, null);
         }

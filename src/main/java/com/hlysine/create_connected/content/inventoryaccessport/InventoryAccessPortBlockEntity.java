@@ -22,7 +22,6 @@ import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
-import java.util.function.Supplier;
 
 import static com.hlysine.create_connected.content.inventoryaccessport.InventoryAccessPortBlock.ATTACHED;
 
@@ -116,22 +115,17 @@ public class InventoryAccessPortBlockEntity extends SmartBlockEntity {
         return handler;
     }
 
-    private class InventoryAccessHandler implements WrappedItemHandler, VersionedInventory {
+    private class InventoryAccessHandler extends StorageAwareHandler implements VersionedInventory {
 
-        private final ThreadLocal<Boolean> recursionGuard = ThreadLocal.withInitial(() -> false);
         private final int id = idGenerator.getAndIncrement();
         private final SeenVersion seenTarget = new SeenVersion();
         private int version;
 
-        private <T> T preventRecursion(Supplier<T> value, T defaultValue) {
-            if (recursionGuard.get())
-                return defaultValue;
-            recursionGuard.set(true);
-            try {
-                return value.get();
-            } finally {
-                recursionGuard.set(false);
-            }
+        @Override
+        @Nullable
+        protected Container findStorage() {
+            Container handler = getConnectedContainer();
+            return isStorage(handler) ? handler : null;
         }
 
         @Override
@@ -141,19 +135,16 @@ public class InventoryAccessPortBlockEntity extends SmartBlockEntity {
 
         @Override
         public int getVersion() {
-            if (recursionGuard.get())
+            if (isRecursing())
                 return untrackedVersion();
-            recursionGuard.set(true);
-            try {
+            return preventRecursion(() -> {
                 Container handler = getConnectedContainer();
                 if (!SeenVersion.isTrackable(handler))
                     return untrackedVersion();
                 if (seenTarget.update(handler))
                     version++;
                 return version;
-            } finally {
-                recursionGuard.set(false);
-            }
+            }, 0);
         }
 
         private int untrackedVersion() {
@@ -181,7 +172,7 @@ public class InventoryAccessPortBlockEntity extends SmartBlockEntity {
         public ItemStack getItem(int slot) {
             return preventRecursion(() -> {
                 Container handler = getConnectedContainer();
-                return handler == null ? ItemStack.EMPTY : handler.getItem(slot);
+                return handler == null ? ItemStack.EMPTY : readSlot(handler, slot);
             }, ItemStack.EMPTY);
         }
 
@@ -206,7 +197,7 @@ public class InventoryAccessPortBlockEntity extends SmartBlockEntity {
             preventRecursion(() -> {
                 Container handler = getConnectedContainer();
                 if (handler != null) {
-                    handler.setItem(slot, stack);
+                    writeSlot(handler, slot, stack);
                     renewComposter(observedInventory);
                 }
                 return null;
@@ -234,7 +225,7 @@ public class InventoryAccessPortBlockEntity extends SmartBlockEntity {
             preventRecursion(() -> {
                 Container handler = getConnectedContainer();
                 if (handler != null)
-                    handler.setChanged();
+                    markChanged(handler);
                 return null;
             }, null);
         }
