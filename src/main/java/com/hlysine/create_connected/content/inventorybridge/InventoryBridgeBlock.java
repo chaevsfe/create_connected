@@ -1,5 +1,6 @@
 package com.hlysine.create_connected.content.inventorybridge;
 
+import com.hlysine.create_connected.content.inventoryaccessport.StorageAwareHandler;
 import com.hlysine.create_connected.content.inventoryaccessport.WrappedItemHandler;
 import com.hlysine.create_connected.registries.CCBlockEntityTypes;
 import com.zurrtum.create.content.equipment.wrench.IWrenchable;
@@ -65,7 +66,9 @@ public class InventoryBridgeBlock extends Block
     @Nullable
     public WorldlyContainer getContainer(BlockState state, LevelAccessor world, BlockPos pos) {
         Container inventory = getInventory(state, world, pos, null, null);
-        return inventory == null ? null : new SidedInventoryWrapper(inventory);
+        if (inventory == null || inventory instanceof StorageAwareHandler handler && handler.getStorage() != null)
+            return null;
+        return new SidedInventoryWrapper(inventory);
     }
 
     @Override
