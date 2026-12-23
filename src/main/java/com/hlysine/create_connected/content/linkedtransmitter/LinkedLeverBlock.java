@@ -9,7 +9,6 @@ import com.zurrtum.create.content.equipment.wrench.IWrenchable;
 import com.zurrtum.create.content.schematics.requirement.ItemRequirement;
 import com.zurrtum.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -103,11 +102,6 @@ public class LinkedLeverBlock extends LeverBlock
             BlockHitResult hitResult
     ) {
         return LinkedTransmitterBlock.super.useWax(stack, state, level, pos, player, hand, hitResult);
-    }
-
-    @Override
-    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
-        base.defaultBlockState().affectNeighborsAfterRemoval(level, pos, movedByPiston);
     }
 
     @Override
