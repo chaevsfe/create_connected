@@ -10,6 +10,9 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.block.Block;
 
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.util.Locale;
 import java.util.function.Consumer;
 
 import static com.hlysine.create_connected.content.kineticbattery.KineticBatteryBlockEntity.barComponent;
@@ -62,6 +65,6 @@ public class KineticBatteryBlockItem extends BlockItem {
     }
 
     public static String formatSuHours(double level) {
-        return String.valueOf(Math.round(level / 3600 / 20));
+        return new DecimalFormat("#,##0.##", DecimalFormatSymbols.getInstance(Locale.ROOT)).format(level / 3600 / 20);
     }
 }
