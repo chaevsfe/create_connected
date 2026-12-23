@@ -28,6 +28,7 @@ import com.hlysine.create_connected.content.kineticbridge.KineticBridgeRenderer;
 import com.hlysine.create_connected.content.kineticbridge.KineticBridgeStressScrollBehaviour;
 import com.hlysine.create_connected.content.kineticbridge.KineticBridgeVisual;
 import com.hlysine.create_connected.content.linkedtransmitter.LinkedAnalogLeverRenderer;
+import com.hlysine.create_connected.content.linkedtransmitter.LinkedAnalogLeverTooltipBehaviour;
 import com.hlysine.create_connected.content.linkedtransmitter.LinkedTransmitterFrequencySlot;
 import com.hlysine.create_connected.content.overstressclutch.OverstressClutchScrollValueBehaviour;
 import com.hlysine.create_connected.content.overstressclutch.OverstressClutchTooltipBehaviour;
@@ -250,7 +251,11 @@ public class CreateConnectedClient implements ClientModInitializer {
                 be -> new SidedFilteringBehaviour(be, new InventoryBridgeFilterSlot())
         );
         AllBlockEntityBehaviours.add(CCBlockEntityTypes.LINKED_TRANSMITTER, CreateConnectedClient::linkBehaviour);
-        AllBlockEntityBehaviours.add(CCBlockEntityTypes.LINKED_ANALOG_LEVER, CreateConnectedClient::linkBehaviour);
+        AllBlockEntityBehaviours.add(
+                CCBlockEntityTypes.LINKED_ANALOG_LEVER,
+                CreateConnectedClient::linkBehaviour,
+                LinkedAnalogLeverTooltipBehaviour::new
+        );
     }
 
     private static LinkBehaviour linkBehaviour(SmartBlockEntity blockEntity) {
