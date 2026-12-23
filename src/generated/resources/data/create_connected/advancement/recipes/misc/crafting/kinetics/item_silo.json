@@ -33,6 +33,15 @@
     {
       "condition": "create_connected:feature_enabled",
       "tag": "create_connected:item_silo"
+    },
+    {
+      "condition": "fabric:not",
+      "value": {
+        "condition": "fabric:all_mods_loaded",
+        "values": [
+          "createdieselgenerators"
+        ]
+      }
     }
   ]
 }
