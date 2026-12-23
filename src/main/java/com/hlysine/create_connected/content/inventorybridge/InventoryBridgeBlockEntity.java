@@ -430,10 +430,25 @@ public class InventoryBridgeBlockEntity extends SmartBlockEntity {
         public int insertExist(ItemStack stack, int maxAmount) {
             Container handler1 = getNegativeHandler();
             Container handler2 = getPositiveHandler();
-            if (handler1 != null && handler2 != null
-                    && handler1.getMaxStackSize(stack) != handler2.getMaxStackSize(stack))
-                return insert(stack, maxAmount);
-            return WrappedItemHandler.super.insertExist(stack, maxAmount);
+            if (handler1 == null || handler2 == null
+                    || handler1.getMaxStackSize(stack) == handler2.getMaxStackSize(stack))
+                return WrappedItemHandler.super.insertExist(stack, maxAmount);
+            int remaining = maxAmount;
+            for (int i = 0, size = getContainerSize(); i < size && remaining > 0; i++) {
+                ItemStack present = getItem(i);
+                if (present.isEmpty() || !matches(present, stack) || !canPlaceItem(i, stack))
+                    continue;
+                int space = Math.min(getMaxStackSize(stack), present.getMaxStackSize()) - present.getCount();
+                if (space <= 0)
+                    continue;
+                int added = Math.min(remaining, space);
+                present.grow(added);
+                remaining -= added;
+            }
+            int inserted = remaining == 0 ? 0 : insert(stack, remaining);
+            if (inserted == 0 && remaining < maxAmount)
+                setChanged();
+            return maxAmount - remaining + inserted;
         }
 
         @Override
