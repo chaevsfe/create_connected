@@ -206,6 +206,8 @@ public class LinkedAnalogLeverBlock extends FaceAttachedHorizontalDirectionalBlo
         );
         int finalCarried = carried;
         withBlockEntityDo(world, pos, be -> be.setState(finalCarried));
+        if (carried > 0)
+            updateNeighbors(world.getBlockState(pos), world, pos);
         AllSoundEvents.CONTROLLER_PUT.playOnServer(world, pos);
     }
 
