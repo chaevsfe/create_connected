@@ -40,6 +40,7 @@ public class KineticBatteryBlockEntity extends GeneratingKineticBlockEntity impl
     private static final int SYNC_RATE = 20;
 
     private double batteryLevel;
+    private double markedLevel;
     private DataComponentPatch componentPatch = DataComponentPatch.EMPTY;
 
     private int syncCooldown;
@@ -252,6 +253,10 @@ public class KineticBatteryBlockEntity extends GeneratingKineticBlockEntity impl
             return;
         }
         super.sendData();
+        if (level != null && batteryLevel != markedLevel) {
+            markedLevel = batteryLevel;
+            level.blockEntityChanged(worldPosition);
+        }
         queuedSync = false;
         syncCooldown = SYNC_RATE;
     }
@@ -296,6 +301,7 @@ public class KineticBatteryBlockEntity extends GeneratingKineticBlockEntity impl
     protected void read(ValueInput view, boolean clientPacket) {
         super.read(view, clientPacket);
         batteryLevel = view.getDoubleOr("batteryLevel", 0);
+        markedLevel = batteryLevel;
         queuedSync = view.getBooleanOr("queuedSync", false);
         consumedStress = view.getFloatOr("consumedStress", -1);
         applyMinStress = view.getBooleanOr("applyMinStress", false);
