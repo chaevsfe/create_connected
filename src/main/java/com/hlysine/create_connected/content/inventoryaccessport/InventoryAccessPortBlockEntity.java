@@ -197,8 +197,10 @@ public class InventoryAccessPortBlockEntity extends SmartBlockEntity {
         public void setItem(int slot, ItemStack stack) {
             preventRecursion(() -> {
                 Container handler = getConnectedContainer();
-                if (handler != null)
+                if (handler != null) {
                     handler.setItem(slot, stack);
+                    renewComposter(observedInventory);
+                }
                 return null;
             }, null);
         }
@@ -248,7 +250,8 @@ public class InventoryAccessPortBlockEntity extends SmartBlockEntity {
         public boolean canPlaceItem(int slot, ItemStack stack) {
             return preventRecursion(() -> {
                 Container handler = getConnectedContainer();
-                return handler != null && handler.canPlaceItem(slot, stack);
+                return handler != null && accepts(handler, slot, stack,
+                        DirectedDirectionalBlock.getTargetDirection(getBlockState()));
             }, false);
         }
     }
