@@ -15,10 +15,8 @@ import com.zurrtum.create.foundation.blockEntity.behaviour.inventory.VersionedIn
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.Container;
-import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -395,11 +393,6 @@ public class InventoryBridgeBlockEntity extends SmartBlockEntity {
             }, null);
         }
 
-        private void renewComposter(InvManipulationBehaviour side) {
-            if (level.getBlockState(side.getTarget().getConnectedPos()).getBlock() instanceof ComposterBlock)
-                level.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
-        }
-
         @Override
         public int getMaxStackSize() {
             return getLimit(Container::getMaxStackSize);
@@ -509,11 +502,6 @@ public class InventoryBridgeBlockEntity extends SmartBlockEntity {
                         ? accepts(handler1, slot, stack, InventoryBridgeBlock.getNegativeTarget(getBlockState()))
                         : accepts(handler2, slot - size1, stack, InventoryBridgeBlock.getPositiveTarget(getBlockState()));
             }, false);
-        }
-
-        private boolean accepts(Container handler, int slot, ItemStack stack, Direction side) {
-            return handler.canPlaceItem(slot, stack) && (!(handler instanceof WorldlyContainer sided)
-                    || sided.canPlaceItemThroughFace(slot, stack, side.getOpposite()));
         }
     }
 }
