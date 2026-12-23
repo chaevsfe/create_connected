@@ -7,6 +7,7 @@ import com.hlysine.create_connected.content.brassgearbox.BrassGearboxRenderer;
 import com.hlysine.create_connected.content.brassgearbox.BrassGearboxVisual;
 import com.hlysine.create_connected.content.chaincogwheel.ChainCogwheelRenderer;
 import com.hlysine.create_connected.content.chaincogwheel.ChainCogwheelVisual;
+import com.hlysine.create_connected.content.crankwheel.CrankWheelAudioBehaviour;
 import com.hlysine.create_connected.content.crankwheel.CrankWheelRenderer;
 import com.hlysine.create_connected.content.crankwheel.CrankWheelVisual;
 import com.hlysine.create_connected.content.dashboard.ClientPlayerAccess;
@@ -58,7 +59,6 @@ import com.zurrtum.create.client.content.kinetics.transmission.SplitShaftVisual;
 import com.zurrtum.create.client.content.logistics.chute.ChuteRenderer;
 import com.zurrtum.create.client.content.redstone.link.LinkBehaviour;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.audio.HandCrankAudioBehaviour;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.audio.KineticAudioBehaviour;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.filtering.SidedFilteringBehaviour;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.RotationDirectionScrollBehaviour;
@@ -162,7 +162,7 @@ public class CreateConnectedClient implements ClientModInitializer {
         );
         AllBlockEntityBehaviours.add(
                 CCBlockEntityTypes.CRANK_WHEEL,
-                HandCrankAudioBehaviour::new,
+                CrankWheelAudioBehaviour::new,
                 GeneratingKineticTooltipBehaviour::new
         );
         AllBlockEntityBehaviours.add(
