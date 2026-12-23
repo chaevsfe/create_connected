@@ -34,7 +34,9 @@ public class FenceBlockMixin {
             cancellable = true
     )
     private void connectsToCopycat(BlockState pState, boolean pIsSideSolid, Direction pDirection, CallbackInfoReturnable<Boolean> cir) {
-        if (ICopycatWithWrappedBlock.unwrap(pState.getBlock()) instanceof FenceGateBlock && FenceGateBlock.connectsToDirection(pState, pDirection))
+        if (pState.getBlock() instanceof ICopycatWithWrappedBlock copycat
+                && copycat.getWrappedBlock() instanceof FenceGateBlock
+                && FenceGateBlock.connectsToDirection(pState, pDirection))
             cir.setReturnValue(true);
     }
 }
