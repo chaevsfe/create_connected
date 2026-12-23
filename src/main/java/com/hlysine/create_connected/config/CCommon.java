@@ -1,10 +1,17 @@
 package com.hlysine.create_connected.config;
 
+import net.minecraft.nbt.CompoundTag;
+
 public class CCommon extends SyncConfigBase {
 
     @Override
     public String getName() {
         return "common";
+    }
+
+    @Override
+    protected void writeSyncConfig(CompoundTag nbt) {
+        nbt.put(CCConfigs.server().getName(), CCConfigs.server().getSyncConfig());
     }
 
     public final ConfigBool migrateCopycatsOnBlockUpdate = b(true, "migrateCopycatsOnBlockUpdate", Comments.migrateCopycatsOnBlockUpdate);
