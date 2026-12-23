@@ -9,6 +9,8 @@ import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.behaviour.inventory.CapManipulationBehaviourBase;
 import com.zurrtum.create.foundation.blockEntity.behaviour.inventory.InvManipulationBehaviour;
 import com.zurrtum.create.foundation.blockEntity.behaviour.inventory.VersionedInventory;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
@@ -25,7 +27,7 @@ import java.util.function.Supplier;
 import static com.hlysine.create_connected.content.inventoryaccessport.InventoryAccessPortBlock.ATTACHED;
 
 public class InventoryAccessPortBlockEntity extends SmartBlockEntity {
-    protected final Container itemCapability = new InventoryAccessHandler();
+    protected final InventoryAccessHandler itemCapability = new InventoryAccessHandler();
     private InvManipulationBehaviour observedInventory;
     private boolean powered;
 
@@ -49,6 +51,12 @@ public class InventoryAccessPortBlockEntity extends SmartBlockEntity {
 
     public Container getItemCapability() {
         return itemCapability;
+    }
+
+    @Nullable
+    public Storage<ItemVariant> getItemStorage() {
+        return itemCapability.preventRecursion(
+                () -> getConnectedContainer() == null ? null : WrappedItemStorage.behind(observedInventory), null);
     }
 
     public boolean isAttached() {
