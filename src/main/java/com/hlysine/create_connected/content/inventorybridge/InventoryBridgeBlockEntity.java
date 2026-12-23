@@ -18,6 +18,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -374,19 +375,29 @@ public class InventoryBridgeBlockEntity extends SmartBlockEntity {
                     return null;
                 if (handler1 == null) {
                     handler2.setItem(slot, stack);
+                    renewComposter(positiveInventory);
                     return null;
                 }
                 if (handler2 == null) {
                     handler1.setItem(slot, stack);
+                    renewComposter(negativeInventory);
                     return null;
                 }
                 int size1 = handler1.getContainerSize();
-                if (slot < size1)
+                if (slot < size1) {
                     handler1.setItem(slot, stack);
-                else
+                    renewComposter(negativeInventory);
+                } else {
                     handler2.setItem(slot - size1, stack);
+                    renewComposter(positiveInventory);
+                }
                 return null;
             }, null);
+        }
+
+        private void renewComposter(InvManipulationBehaviour side) {
+            if (level.getBlockState(side.getTarget().getConnectedPos()).getBlock() instanceof ComposterBlock)
+                level.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
         }
 
         @Override
