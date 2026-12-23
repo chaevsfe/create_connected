@@ -97,8 +97,7 @@ public class CopycatFenceGateBlock extends WaterloggedCopycatWrappedBlock {
     @Override
     protected void neighborChanged(BlockState pState, Level pLevel, BlockPos pPos, Block pBlock,
                                    @Nullable Orientation pOrientation, boolean pIsMoving) {
-        ICopycatWithWrappedBlock.wrappedState(fenceGate, pState)
-                .handleNeighborChanged(pLevel, pPos, pBlock, pOrientation, pIsMoving);
+        ((FenceGateBlockAccessor) fenceGate).callNeighborChanged(pState, pLevel, pPos, pBlock, pOrientation, pIsMoving);
     }
 
     @Override
