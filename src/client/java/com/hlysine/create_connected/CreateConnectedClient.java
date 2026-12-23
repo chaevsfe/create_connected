@@ -16,6 +16,7 @@ import com.hlysine.create_connected.content.dashboard.DashboardRenderer;
 import com.hlysine.create_connected.content.fancatalyst.FanCatalystRotatingHeadRenderer;
 import com.hlysine.create_connected.content.fluidvessel.FluidVesselRenderer;
 import com.hlysine.create_connected.content.inventorybridge.InventoryBridgeFilterSlot;
+import com.hlysine.create_connected.content.kineticbattery.KineticBatteryDisplaySourceRender;
 import com.hlysine.create_connected.content.kineticbattery.KineticBatteryOverrides;
 import com.hlysine.create_connected.content.kineticbattery.KineticBatteryRenderer;
 import com.hlysine.create_connected.content.kineticbattery.KineticBatteryTooltipBehaviour;
@@ -47,7 +48,6 @@ import com.hlysine.create_connected.registries.CCPonderPlugin;
 import com.zurrtum.create.client.AllBlockEntityBehaviours;
 import com.hlysine.create_connected.registries.CCRegistration;
 import com.zurrtum.create.client.AllDisplaySourceRenders;
-import com.zurrtum.create.client.content.redstone.displayLink.source.FillLevelDisplaySourceRender;
 import com.zurrtum.create.client.AllBlockEntityRenders;
 import com.zurrtum.create.client.AllItemTooltips;
 import com.zurrtum.create.client.catnip.gui.ScreenOpener;
@@ -264,7 +264,7 @@ public class CreateConnectedClient implements ClientModInitializer {
     }
 
     private static void registerDisplaySourceRenders() {
-        AllDisplaySourceRenders.register(CCRegistration.KINETIC_BATTERY_SOURCE, FillLevelDisplaySourceRender::new);
+        AllDisplaySourceRenders.register(CCRegistration.KINETIC_BATTERY_SOURCE, KineticBatteryDisplaySourceRender::new);
     }
 
     private static void registerItemTooltips() {
