@@ -2,6 +2,7 @@ package com.hlysine.create_connected.content.inventorybridge;
 
 import com.hlysine.create_connected.content.inventoryaccessport.SeenVersion;
 import com.hlysine.create_connected.content.inventoryaccessport.WrappedItemHandler;
+import com.hlysine.create_connected.content.inventoryaccessport.WrappedItemStorage;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.api.packager.InventoryIdentifier;
 import com.zurrtum.create.catnip.math.BlockFace;
@@ -12,6 +13,10 @@ import com.zurrtum.create.foundation.blockEntity.behaviour.filtering.ServerSided
 import com.zurrtum.create.foundation.blockEntity.behaviour.inventory.CapManipulationBehaviourBase;
 import com.zurrtum.create.foundation.blockEntity.behaviour.inventory.InvManipulationBehaviour;
 import com.zurrtum.create.foundation.blockEntity.behaviour.inventory.VersionedInventory;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.storage.base.CombinedStorage;
+import net.fabricmc.fabric.api.transfer.v1.storage.base.FilteringStorage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.Container;
@@ -23,7 +28,9 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
 
@@ -77,6 +84,46 @@ public class InventoryBridgeBlockEntity extends SmartBlockEntity {
     public Container getItemCapability() {
         itemCapability.lastRead = null;
         return itemCapability;
+    }
+
+    @Nullable
+    public Storage<ItemVariant> getItemStorage() {
+        return itemCapability.preventRecursion(this::combineStorages, null);
+    }
+
+    @Nullable
+    private Storage<ItemVariant> combineStorages() {
+        boolean negative = getNegativeHandler() != null;
+        boolean positive = getPositiveHandler() != null;
+        List<Storage<ItemVariant>> storages = new ArrayList<>(2);
+        if (negative)
+            addStorage(storages, negativeInventory,
+                    positive ? stack -> allowsCombined(stack, 0, 1) : this::allowsNegativeOnly);
+        if (positive)
+            addStorage(storages, positiveInventory,
+                    negative ? stack -> allowsCombined(stack, 1, 1) : this::allowsPositiveOnly);
+        return storages.isEmpty() ? null : new CombinedStorage<>(storages);
+    }
+
+    private static void addStorage(
+            List<Storage<ItemVariant>> storages,
+            InvManipulationBehaviour side,
+            Predicate<ItemStack> filter
+    ) {
+        Storage<ItemVariant> storage = WrappedItemStorage.behind(side);
+        if (storage == null)
+            return;
+        storages.add(new FilteringStorage<>(storage) {
+            @Override
+            protected boolean canInsert(ItemVariant resource) {
+                return filter.test(resource.toStack());
+            }
+
+            @Override
+            protected boolean canExtract(ItemVariant resource) {
+                return filter.test(resource.toStack());
+            }
+        });
     }
 
     public boolean isAttachedNegative() {
