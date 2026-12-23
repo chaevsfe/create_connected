@@ -7,6 +7,7 @@ import com.zurrtum.create.api.packager.InventoryIdentifier;
 import com.zurrtum.create.foundation.blockEntity.IMultiBlockEntityContainer;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.behaviour.inventory.VersionedInventory;
+import com.zurrtum.create.foundation.item.ItemHelper;
 import com.zurrtum.create.infrastructure.config.AllConfigs;
 import com.zurrtum.create.infrastructure.items.ItemInventory;
 import com.zurrtum.create.infrastructure.items.ItemStackHandler;
@@ -43,6 +44,7 @@ public class ItemSiloBlockEntity extends SmartBlockEntity implements IMultiBlock
     protected int radius;
     protected int length;
     protected Axis axis;
+    private ItemSiloBlockEntity current = this;
 
     public ItemSiloBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -51,6 +53,20 @@ public class ItemSiloBlockEntity extends SmartBlockEntity implements IMultiBlock
 
         radius = 1;
         length = 1;
+    }
+
+    private ItemSiloBlockEntity current() {
+        if (current.isRemoved() && level != null) {
+            ItemSiloBlockEntity part = ConnectivityHandler.partAt(CCBlockEntityTypes.ITEM_SILO, level, worldPosition);
+            if (part != null)
+                current = part;
+        }
+        return current;
+    }
+
+    private void invalidateInventoryCache(BlockPos pos) {
+        if (!level.isClientSide())
+            ItemHelper.invalidateInventoryCache(pos);
     }
 
     @Override
@@ -151,6 +167,7 @@ public class ItemSiloBlockEntity extends SmartBlockEntity implements IMultiBlock
         }
 
         itemCapability = null;
+        invalidateInventoryCache(worldPosition);
         setChanged();
         sendData();
     }
@@ -271,6 +288,7 @@ public class ItemSiloBlockEntity extends SmartBlockEntity implements IMultiBlock
                         break Find;
                     }
                     invs[yOffset * radius * radius + xOffset * radius + zOffset] = vaultAt.inventory;
+                    invalidateInventoryCache(vaultPos);
                 }
             }
         }
@@ -304,6 +322,7 @@ public class ItemSiloBlockEntity extends SmartBlockEntity implements IMultiBlock
                     Block.UPDATE_CLIENTS | Block.UPDATE_INVISIBLE);
         }
         itemCapability = null;
+        invalidateInventoryCache(worldPosition);
         setChanged();
     }
 
@@ -369,17 +388,24 @@ public class ItemSiloBlockEntity extends SmartBlockEntity implements IMultiBlock
         }
 
         @Override
+        public boolean canPlaceItem(int slot, ItemStack stack) {
+            return !current().isRemoved();
+        }
+
+        @Override
         public ItemStack getItem(int slot) {
-            if (slot >= size)
+            ItemSiloBlockEntity part = current();
+            if (slot >= size || part.isRemoved())
                 return ItemStack.EMPTY;
-            return stacks.get(slot);
+            return part.inventory.stacks.get(slot);
         }
 
         @Override
         public void setItem(int slot, ItemStack stack) {
-            if (slot >= size)
+            ItemSiloBlockEntity part = current();
+            if (slot >= size || part.isRemoved())
                 return;
-            stacks.set(slot, stack);
+            part.inventory.stacks.set(slot, stack);
         }
 
         @Override
@@ -439,6 +465,11 @@ public class ItemSiloBlockEntity extends SmartBlockEntity implements IMultiBlock
             int i = slot / vaultCapacity;
             accessed.set(i);
             return itemHandler[i].getItem(slot % vaultCapacity);
+        }
+
+        @Override
+        public boolean canPlaceItem(int slot, ItemStack stack) {
+            return slot < size && itemHandler[slot / vaultCapacity].canPlaceItem(slot % vaultCapacity, stack);
         }
 
         @Override
