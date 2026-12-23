@@ -42,7 +42,7 @@ public class ServerPlayerGameModeMixin {
         InteractionResult result = CrankWheelItem.onItemUseFirst(level, player, stack, hand, hitResult, pos);
         if (result == null)
             result = LinkedTransmitterItem.onItemUseFirst(level, player, stack, hand, hitResult, pos);
-        if (result != null)
+        if (result != null && result != InteractionResult.PASS && result != InteractionResult.TRY_WITH_EMPTY_HAND)
             cir.setReturnValue(result);
     }
 
