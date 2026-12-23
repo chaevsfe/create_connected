@@ -8,6 +8,7 @@ import com.hlysine.create_connected.content.brassgearbox.BrassGearboxVisual;
 import com.hlysine.create_connected.compat.CreateFlyPacks;
 import com.hlysine.create_connected.content.chaincogwheel.ChainCogwheelRenderer;
 import com.hlysine.create_connected.content.chaincogwheel.ChainCogwheelVisual;
+import com.hlysine.create_connected.content.crankwheel.CrankWheelRenderer;
 import com.hlysine.create_connected.content.crankwheel.CrankWheelVisual;
 import com.hlysine.create_connected.content.dashboard.ClientPlayerAccess;
 import com.hlysine.create_connected.foundation.ClientHitResult;
@@ -53,7 +54,6 @@ import com.zurrtum.create.client.AllBlockEntityRenders;
 import com.zurrtum.create.client.AllItemTooltips;
 import com.zurrtum.create.client.catnip.gui.ScreenOpener;
 import com.zurrtum.create.client.content.kinetics.base.ShaftRenderer;
-import com.zurrtum.create.client.content.kinetics.crank.HandCrankRenderer;
 import com.zurrtum.create.client.content.kinetics.transmission.SplitShaftRenderer;
 import com.zurrtum.create.client.content.kinetics.transmission.SplitShaftVisual;
 import com.zurrtum.create.client.content.logistics.chute.ChuteRenderer;
@@ -108,7 +108,7 @@ public class CreateConnectedClient implements ClientModInitializer {
                 ChainCogwheelRenderer::new,
                 ChainCogwheelVisual::new
         );
-        AllBlockEntityRenders.visual(CCBlockEntityTypes.CRANK_WHEEL, HandCrankRenderer::new, CrankWheelVisual::new);
+        AllBlockEntityRenders.visual(CCBlockEntityTypes.CRANK_WHEEL, CrankWheelRenderer::new, CrankWheelVisual::new);
         AllBlockEntityRenders.visual(
                 CCBlockEntityTypes.PARALLEL_GEARBOX,
                 ParallelGearboxRenderer::new,
