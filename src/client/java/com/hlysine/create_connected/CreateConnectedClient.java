@@ -53,7 +53,7 @@ import com.zurrtum.create.client.AllDisplaySourceRenders;
 import com.zurrtum.create.client.AllBlockEntityRenders;
 import com.zurrtum.create.client.AllItemTooltips;
 import com.zurrtum.create.client.catnip.gui.ScreenOpener;
-import com.zurrtum.create.client.content.kinetics.base.ShaftRenderer;
+import com.zurrtum.create.client.content.kinetics.base.KineticBlockEntityRenderer;
 import com.zurrtum.create.client.content.kinetics.transmission.SplitShaftRenderer;
 import com.zurrtum.create.client.content.kinetics.transmission.SplitShaftVisual;
 import com.zurrtum.create.client.content.logistics.chute.ChuteRenderer;
@@ -126,7 +126,7 @@ public class CreateConnectedClient implements ClientModInitializer {
         AllBlockEntityRenders.visual(CCBlockEntityTypes.CENTRIFUGAL_CLUTCH, SplitShaftRenderer::new, SplitShaftVisual::new);
         AllBlockEntityRenders.visual(CCBlockEntityTypes.FREEWHEEL_CLUTCH, SplitShaftRenderer::new, SplitShaftVisual::new);
         AllBlockEntityRenders.visual(CCBlockEntityTypes.BRAKE, SplitShaftRenderer::new, SplitShaftVisual::new);
-        AllBlockEntityRenders.visual(CCBlockEntityTypes.SHEAR_PIN, ShaftRenderer::new, ShearPinVisual::new);
+        AllBlockEntityRenders.visual(CCBlockEntityTypes.SHEAR_PIN, KineticBlockEntityRenderer::new, ShearPinVisual::new);
         AllBlockEntityRenders.visual(
                 CCBlockEntityTypes.KINETIC_BRIDGE,
                 KineticBridgeRenderer::source,
