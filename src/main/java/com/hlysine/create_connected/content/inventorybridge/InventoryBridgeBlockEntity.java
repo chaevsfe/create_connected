@@ -32,7 +32,7 @@ import static com.hlysine.create_connected.content.inventorybridge.InventoryBrid
 import static com.hlysine.create_connected.content.inventorybridge.InventoryBridgeBlock.ATTACHED_POSITIVE;
 
 public class InventoryBridgeBlockEntity extends SmartBlockEntity {
-    protected final Container itemCapability = new InventoryBridgeHandler();
+    private final InventoryBridgeHandler itemCapability = new InventoryBridgeHandler();
     private InvManipulationBehaviour negativeInventory;
     private InvManipulationBehaviour positiveInventory;
 
@@ -76,6 +76,7 @@ public class InventoryBridgeBlockEntity extends SmartBlockEntity {
     }
 
     public Container getItemCapability() {
+        itemCapability.lastRead = null;
         return itemCapability;
     }
 
