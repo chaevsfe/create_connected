@@ -2,11 +2,11 @@ package com.hlysine.create_connected.config;
 
 import com.hlysine.create_connected.CreateConnected;
 import com.zurrtum.create.catnip.config.Builder;
-import com.zurrtum.create.catnip.config.ConfigBase;
 import com.zurrtum.create.catnip.config.DoubleRawValue;
 import it.unimi.dsi.fastutil.objects.Object2DoubleMap;
 import it.unimi.dsi.fastutil.objects.Object2DoubleOpenHashMap;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 
@@ -14,7 +14,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.DoubleSupplier;
 
-public class CStress extends ConfigBase {
+public class CStress extends SyncConfigBase {
     private static final int VERSION = 1;
 
     private static final Object2DoubleMap<Identifier> DEFAULT_IMPACTS = new Object2DoubleOpenHashMap<>();
@@ -22,6 +22,7 @@ public class CStress extends ConfigBase {
 
     protected final Map<Identifier, DoubleRawValue> capacities = new HashMap<>();
     protected final Map<Identifier, DoubleRawValue> impacts = new HashMap<>();
+    private CompoundTag synced = new CompoundTag();
 
     public static void registerDefaults() {
         setNoImpact(CreateConnected.asResource("encased_chain_cogwheel"));
@@ -57,14 +58,37 @@ public class CStress extends ConfigBase {
         return "stressValues.v" + VERSION;
     }
 
+    @Override
+    protected void writeSyncConfig(CompoundTag nbt) {
+        impacts.forEach((id, value) -> nbt.putDouble("impact." + id.getPath(), value.get()));
+        capacities.forEach((id, value) -> nbt.putDouble("capacity." + id.getPath(), value.get()));
+    }
+
+    @Override
+    protected void readSyncConfig(CompoundTag nbt) {
+        synced = nbt;
+    }
+
+    @Override
+    protected void clearSyncOverlay() {
+        synced = new CompoundTag();
+    }
+
     public DoubleSupplier getImpact(Block block) {
-        DoubleRawValue value = this.impacts.get(BuiltInRegistries.BLOCK.getKey(block));
-        return value == null ? null : value::get;
+        return shown(impacts, "impact.", block);
     }
 
     public DoubleSupplier getCapacity(Block block) {
-        DoubleRawValue value = this.capacities.get(BuiltInRegistries.BLOCK.getKey(block));
-        return value == null ? null : value::get;
+        return shown(capacities, "capacity.", block);
+    }
+
+    private DoubleSupplier shown(Map<Identifier, DoubleRawValue> values, String prefix, Block block) {
+        Identifier id = BuiltInRegistries.BLOCK.getKey(block);
+        DoubleRawValue value = values.get(id);
+        if (value == null)
+            return null;
+        String key = prefix + id.getPath();
+        return () -> synced.getDoubleOr(key, value.get());
     }
 
     public static void setNoImpact(Identifier id) {

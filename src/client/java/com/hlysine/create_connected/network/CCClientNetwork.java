@@ -24,11 +24,14 @@ public class CCClientNetwork {
                 SyncConfigPacket.TYPE,
                 (packet, context) -> {
                     CCConfigs.common().setSyncConfig(packet.nbt());
+                    if (!context.client().hasSingleplayerServer())
+                        CCConfigs.server().setSyncConfig(packet.nbt().getCompoundOrEmpty(CCConfigs.server().getName()));
                     FeatureToggle.refreshItemVisibility();
                 }
         );
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             CCConfigs.common().clearSyncConfig();
+            CCConfigs.server().clearSyncConfig();
             FeatureToggle.refreshItemVisibility();
         });
     }
