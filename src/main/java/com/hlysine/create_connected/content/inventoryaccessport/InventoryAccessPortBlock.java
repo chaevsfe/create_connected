@@ -95,6 +95,8 @@ public class InventoryAccessPortBlock extends DirectedDirectionalBlock
     @Override
     protected void onPlace(BlockState state, Level worldIn, BlockPos pos, BlockState oldState, boolean isMoving) {
         withBlockEntityDo(worldIn, pos, InventoryAccessPortBlockEntity::updateConnectedInventory);
+        if (oldState.is(this) && getTargetDirection(oldState) != getTargetDirection(state))
+            worldIn.scheduleTick(pos, this, 1);
     }
 
     @Override
