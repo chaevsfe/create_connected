@@ -39,6 +39,8 @@ import com.zurrtum.create.api.stress.BlockStressValues;
 import com.zurrtum.create.content.decoration.encasing.EncasingRegistry;
 import com.zurrtum.create.content.fluids.tank.FluidTankMovementBehavior;
 import com.zurrtum.create.content.redstone.displayLink.source.BoilerDisplaySource;
+import net.fabricmc.fabric.api.event.registry.RegistryAttribute;
+import net.fabricmc.fabric.api.event.registry.RegistryAttributeHolder;
 import net.minecraft.core.Registry;
 import net.minecraft.world.level.block.Blocks;
 
@@ -116,6 +118,7 @@ public class CCRegistration {
     }
 
     private static void registerItemAttributeTypes() {
+        RegistryAttributeHolder.get(CreateRegistries.ITEM_ATTRIBUTE_TYPE).addAttribute(RegistryAttribute.SYNCED);
         MAX_DAMAGE = Registry.register(
                 CreateRegistries.ITEM_ATTRIBUTE_TYPE,
                 CreateConnected.asResource("max_damage"),
