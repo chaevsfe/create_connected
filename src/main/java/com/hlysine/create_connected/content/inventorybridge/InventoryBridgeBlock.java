@@ -102,6 +102,8 @@ public class InventoryBridgeBlock extends Block
     @Override
     protected void onPlace(BlockState state, Level worldIn, BlockPos pos, BlockState oldState, boolean isMoving) {
         withBlockEntityDo(worldIn, pos, InventoryBridgeBlockEntity::updateConnectedInventory);
+        if (oldState.is(this) && oldState.getValue(AXIS) != state.getValue(AXIS))
+            worldIn.scheduleTick(pos, this, 1);
     }
 
     @Override
