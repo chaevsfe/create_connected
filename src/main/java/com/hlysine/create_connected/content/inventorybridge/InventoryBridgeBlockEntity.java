@@ -5,12 +5,13 @@ import com.hlysine.create_connected.content.inventoryaccessport.StorageAwareHand
 import com.hlysine.create_connected.content.inventoryaccessport.WrappedItemHandler;
 import com.hlysine.create_connected.content.inventoryaccessport.WrappedItemStorage;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.api.contraption.transformable.TransformableBlockEntity;
 import com.zurrtum.create.api.packager.InventoryIdentifier;
 import com.zurrtum.create.catnip.math.BlockFace;
+import com.zurrtum.create.content.contraptions.StructureTransform;
 import com.zurrtum.create.content.logistics.packager.IdentifiedInventory;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.behaviour.filtering.ServerFilteringBehaviour;
-import com.zurrtum.create.foundation.blockEntity.behaviour.filtering.ServerSidedFilteringBehaviour;
 import com.zurrtum.create.foundation.blockEntity.behaviour.inventory.CapManipulationBehaviourBase;
 import com.zurrtum.create.foundation.blockEntity.behaviour.inventory.InvManipulationBehaviour;
 import com.zurrtum.create.foundation.blockEntity.behaviour.inventory.VersionedInventory;
@@ -21,9 +22,12 @@ import net.fabricmc.fabric.api.transfer.v1.storage.base.CombinedStorage;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.FilteringStorage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Direction.Axis;
+import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -38,12 +42,12 @@ import java.util.function.ToIntFunction;
 import static com.hlysine.create_connected.content.inventorybridge.InventoryBridgeBlock.ATTACHED_NEGATIVE;
 import static com.hlysine.create_connected.content.inventorybridge.InventoryBridgeBlock.ATTACHED_POSITIVE;
 
-public class InventoryBridgeBlockEntity extends SmartBlockEntity {
+public class InventoryBridgeBlockEntity extends SmartBlockEntity implements TransformableBlockEntity {
     private final InventoryBridgeHandler itemCapability = new InventoryBridgeHandler();
     private InvManipulationBehaviour negativeInventory;
     private InvManipulationBehaviour positiveInventory;
 
-    ServerSidedFilteringBehaviour filters;
+    InventoryBridgeFilteringBehaviour filters;
     public ServerFilteringBehaviour negativeFilter;
     public ServerFilteringBehaviour positiveFilter;
 
@@ -68,7 +72,7 @@ public class InventoryBridgeBlockEntity extends SmartBlockEntity {
                 (w, p, s) -> new BlockFace(p, InventoryBridgeBlock.getPositiveTarget(s));
         behaviours.add(negativeInventory = new InvManipulationBehaviour(this, towardBlockFacing1));
         behaviours.add(positiveInventory = new InvManipulationBehaviour(this, towardBlockFacing2));
-        behaviours.add(filters = new ServerSidedFilteringBehaviour(
+        behaviours.add(filters = new InventoryBridgeFilteringBehaviour(
                 this,
                 (facing, filter) -> {
                     if (facing.getAxisDirection() == Direction.AxisDirection.NEGATIVE) {
@@ -77,9 +81,25 @@ public class InventoryBridgeBlockEntity extends SmartBlockEntity {
                         positiveFilter = filter;
                     }
                     return filter;
-                },
-                facing -> facing.getAxis() == getBlockState().getValue(InventoryBridgeBlock.AXIS)
+                }
         ));
+    }
+
+    @Override
+    public void setBlockState(BlockState state) {
+        super.setBlockState(state);
+        if (state.hasProperty(InventoryBridgeBlock.AXIS))
+            filters.followAxis();
+    }
+
+    @Override
+    public void transform(BlockEntity be, StructureTransform transform) {
+        Axis axis = getBlockState().getValue(InventoryBridgeBlock.AXIS);
+        for (Axis previousAxis : Axis.VALUES) {
+            Direction side = Direction.fromAxisAndDirection(previousAxis, AxisDirection.NEGATIVE);
+            if (transform.rotateFacing(transform.mirrorFacing(side)) == Direction.fromAxisAndDirection(axis, AxisDirection.POSITIVE))
+                filters.swap();
+        }
     }
 
     public Container getItemCapability() {
