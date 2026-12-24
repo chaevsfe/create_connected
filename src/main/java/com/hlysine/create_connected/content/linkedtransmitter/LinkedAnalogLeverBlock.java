@@ -224,6 +224,8 @@ public class LinkedAnalogLeverBlock extends FaceAttachedHorizontalDirectionalBlo
         if (be instanceof AnalogLeverBlockEntity analogLever) {
             for (int i = 0; i < carried; i++)
                 analogLever.changeState(false);
+            if (carried > 0)
+                updateNeighbors(world.getBlockState(pos), world, pos);
         }
     }
 
