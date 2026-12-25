@@ -1,5 +1,6 @@
 package com.hlysine.create_connected.content.inventoryaccessport;
 
+import com.zurrtum.create.content.logistics.vault.ItemVaultBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.behaviour.inventory.InvManipulationBehaviour;
 import net.minecraft.core.BlockPos;
@@ -43,8 +44,11 @@ public class ConnectedInventoryBehaviour extends InvManipulationBehaviour {
     }
 
     private boolean isSourceGone() {
-        if (sourceBlockEntity != null)
-            return sourceBlockEntity.isRemoved();
-        return !getLevel().getBlockState(sourcePos).is(sourceBlock);
+        if (sourceBlockEntity == null)
+            return !getLevel().getBlockState(sourcePos).is(sourceBlock);
+        if (sourceBlockEntity.isRemoved())
+            return true;
+        return sourceBlockEntity instanceof ItemVaultBlockEntity
+                && getCapability(getLevel(), sourcePos, sourceBlockEntity, null) != super.getInventory();
     }
 }
