@@ -166,6 +166,7 @@ public abstract class Instruction {
 
     public static Vector<Instruction> readAll(ValueInput.ValueInputList list) {
         Vector<Instruction> instructions = new Vector<>(INSTRUCTION_CAPACITY);
+        int unreadable = 0;
         for (ValueInput entry : list) {
             if (instructions.size() >= INSTRUCTION_CAPACITY) {
                 CreateConnected.LOGGER.error("Discarding sequenced pulse generator instructions beyond the {} the block holds",
@@ -174,11 +175,13 @@ public abstract class Instruction {
             }
             Instruction instruction = read(entry);
             if (instruction == null) {
-                CreateConnected.LOGGER.error("Discarding an unreadable sequenced pulse generator instruction (id {})",
-                        entry.getString("ID").orElse("absent"));
+                unreadable++;
                 continue;
             }
             instructions.add(instruction);
+        }
+        if (unreadable > 0) {
+            CreateConnected.LOGGER.error("Discarding {} unreadable sequenced pulse generator instructions", unreadable);
         }
         return instructions;
     }
