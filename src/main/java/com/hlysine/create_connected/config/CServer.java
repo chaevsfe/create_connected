@@ -9,7 +9,7 @@ public class CServer extends SyncConfigBase {
     private CompoundTag synced = new CompoundTag();
 
     private final ConfigInt schematicsNestingDepth = i(5, 0, 20, "schematicsNestingDepth", Comments.schematicsNestingDepth);
-    public static final Supplier<Integer> SchematicsNestingDepth = CCConfigs.safeGetter(() -> CCConfigs.server().schematicsNestingDepth.get(), 0);
+    public static final Supplier<Integer> SchematicsNestingDepth = CCConfigs.safeGetter(() -> (int) CCConfigs.server().shown(CCConfigs.server().schematicsNestingDepth), 0);
 
     private final ConfigBool applicationRemainingItemFix = b(true, "applicationRemainingItemFix", Comments.applicationRemainingItemFix);
     public static final Supplier<Boolean> ApplicationRemainingItemFix = CCConfigs.safeGetter(() -> CCConfigs.server().applicationRemainingItemFix.get(), true);
@@ -45,7 +45,7 @@ public class CServer extends SyncConfigBase {
     }
 
     private List<CValue<? extends Number>> shownValues() {
-        return List.of(vesselBoilerStressMultiplier, vesselHeatMultiplier, vesselMaxLevel, batteryDischargeRPM,
+        return List.of(schematicsNestingDepth, vesselBoilerStressMultiplier, vesselHeatMultiplier, vesselMaxLevel, batteryDischargeRPM,
                 batteryCapacity, batteryMinDischarge, brakeActiveStress);
     }
 
