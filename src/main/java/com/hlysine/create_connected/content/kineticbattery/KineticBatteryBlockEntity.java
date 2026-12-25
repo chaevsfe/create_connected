@@ -106,6 +106,7 @@ public class KineticBatteryBlockEntity extends GeneratingKineticBlockEntity impl
         if (getSpeed() == 0 || !hasNetwork())
             return;
 
+        double previousLevel = batteryLevel;
         boolean changed = false;
         if (isDischarging(getBlockState())) {
             if (batteryLevel > 0) {
@@ -127,8 +128,23 @@ public class KineticBatteryBlockEntity extends GeneratingKineticBlockEntity impl
                 changed = true;
             }
         }
-        if (changed)
+        if (!changed)
+            return;
+        if (batteryLevel != previousLevel
+                || getCrudeBatteryLevel(batteryLevel, 5) != getBlockState().getValue(LEVEL))
             updateLevel();
+        else if (syncCooldown == 0)
+            checkIdle();
+    }
+
+    private void checkIdle() {
+        syncCooldown = SYNC_RATE;
+        if (getLevel().isClientSide() || !isDischarging(getBlockState()))
+            return;
+        boolean previousMinStress = applyMinStress;
+        updateMinStress();
+        if (applyMinStress != previousMinStress)
+            sendDataImmediately();
     }
 
     @Override
