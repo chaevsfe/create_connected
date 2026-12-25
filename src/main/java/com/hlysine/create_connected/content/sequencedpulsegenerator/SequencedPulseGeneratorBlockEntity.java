@@ -92,6 +92,7 @@ public class SequencedPulseGeneratorBlockEntity extends SmartBlockEntity {
             }
             return;
         }
+        int prevInstruction = currentInstruction;
         InstructionResult result = instruction.tick(this);
         int prevSignal = currentSignal;
         currentSignal = instruction.transformOutput(this, instruction.getSignal());
@@ -117,7 +118,11 @@ public class SequencedPulseGeneratorBlockEntity extends SmartBlockEntity {
             infiniteLoopCounter = 0;
         }
         if (recursionDepth == 0) {
-            notifyUpdate();
+            if (currentInstruction != prevInstruction || currentSignal != prevSignal) {
+                notifyUpdate();
+            } else {
+                setChanged();
+            }
         }
     }
 
