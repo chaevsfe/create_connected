@@ -47,10 +47,8 @@ public class JukeboxInteractionBehaviour extends MovingInteractionBehaviour {
             ItemStack item = player.getItemInHand(activeHand);
             if (item.getItem().components().has(DataComponents.JUKEBOX_PLAYABLE)) {
                 withTempBlockEntity(contraption, contraptionPos, currentState, be -> {
-                    be.setTheItem(item.copy());
+                    be.setTheItem(item.consumeAndReturn(1, player));
                     be.getLevel().gameEvent(GameEvent.BLOCK_CHANGE, be.getBlockPos(), GameEvent.Context.of(player, currentState));
-                    if (!player.isCreative())
-                        item.shrink(1);
                     player.awardStat(Stats.PLAY_RECORD);
                 }, false);
             }
