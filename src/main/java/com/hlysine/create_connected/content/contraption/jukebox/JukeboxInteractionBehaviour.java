@@ -68,6 +68,11 @@ public class JukeboxInteractionBehaviour extends MovingInteractionBehaviour {
         }
         be.setLevel(new WrappedLevel(serverLevel) {
             @Override
+            public int getNextEntityId() {
+                return serverLevel.getNextEntityId();
+            }
+
+            @Override
             public boolean setBlock(BlockPos pos, BlockState newState, int flags) {
                 if (pos.equals(realPos)) {
                     state.set(newState);
