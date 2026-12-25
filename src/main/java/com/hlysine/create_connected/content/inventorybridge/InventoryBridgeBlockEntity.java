@@ -66,6 +66,12 @@ public class InventoryBridgeBlockEntity extends SmartBlockEntity implements Tran
     }
 
     @Override
+    public void tick() {
+        super.tick();
+        negativeInventory.tick();
+    }
+
+    @Override
     public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         CapManipulationBehaviourBase.InterfaceProvider towardBlockFacing1 =
                 (w, p, s) -> new BlockFace(p, InventoryBridgeBlock.getNegativeTarget(s));
