@@ -61,6 +61,8 @@ public class DashboardBlock extends HorizontalDirectionalBlock implements IWrenc
 
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
+        if (!player.mayBuild())
+            return InteractionResult.PASS;
         final ItemStack heldItem = player.getItemInHand(interactionHand);
 
         if (stack.isEmpty()) {
