@@ -34,16 +34,22 @@ import java.util.stream.Stream;
 public abstract class ServerSchematicLoaderMixin {
 
     @Unique
-    private void deleteEmptyFolders(Path rootPath, Path pathToDelete) throws IOException {
-        if (!Files.exists(rootPath) || !Files.exists(pathToDelete)) return;
-        pathToDelete = pathToDelete.getParent();
-        while (!pathToDelete.equals(rootPath) && pathToDelete.toString().contains("schematics")) {
-            try (Stream<Path> paths = Files.list(pathToDelete)) {
-                if (paths.findAny().isEmpty())
-                    Files.delete(pathToDelete);
-                else break;
+    private void deleteEmptyFolders(Path playerPath, Path deletedFile) {
+        Path root = playerPath.normalize();
+        Path folder = deletedFile.normalize().getParent();
+        try {
+            while (folder != null && folder.startsWith(root) && !folder.equals(root)) {
+                if (Files.isDirectory(folder)) {
+                    try (Stream<Path> paths = Files.list(folder)) {
+                        if (paths.findAny().isPresent())
+                            return;
+                    }
+                    Files.delete(folder);
+                }
+                folder = folder.getParent();
             }
-            pathToDelete = pathToDelete.getParent();
+        } catch (IOException e) {
+            CreateConnected.LOGGER.warn("Could not delete the empty schematic folder {}", folder, e);
         }
     }
 
@@ -95,9 +101,10 @@ public abstract class ServerSchematicLoaderMixin {
             method = "handleNewUpload(Lnet/minecraft/server/level/ServerPlayer;Ljava/lang/String;JLnet/minecraft/core/BlockPos;)V"
     )
     private boolean deleteEmptyFolders(Path path, Operation<Boolean> original,
-                                       @Local(ordinal = 1) String playerPath) throws IOException {
+                                       @Local(ordinal = 1) Path playerPath) {
         boolean result = original.call(path);
-        deleteEmptyFolders(Path.of(playerPath), path);
+        if (result)
+            deleteEmptyFolders(playerPath, path);
         return result;
     }
 
@@ -115,8 +122,9 @@ public abstract class ServerSchematicLoaderMixin {
             method = "cancelUpload(Ljava/lang/String;)V"
     )
     private void deleteEmptyFolders(String playerSchematicId,
-                                    CallbackInfo ci) throws IOException {
-        deleteEmptyFolders(CreatePaths.UPLOADED_SCHEMATICS_DIR, CreatePaths.UPLOADED_SCHEMATICS_DIR.resolve(playerSchematicId));
+                                    CallbackInfo ci) {
+        Path uploaded = CreatePaths.UPLOADED_SCHEMATICS_DIR;
+        deleteEmptyFolders(uploaded.resolve(playerSchematicId.split("/", 2)[0]), uploaded.resolve(playerSchematicId));
     }
 
     @Inject(
@@ -156,9 +164,9 @@ public abstract class ServerSchematicLoaderMixin {
     private void deleteEmptyFolders(Path dir,
                                     CallbackInfoReturnable<Boolean> cir,
                                     @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
-                                    @Local(ordinal = 0) Optional<Path> oldest) throws IOException {
+                                    @Local(ordinal = 0) Optional<Path> oldest) {
         if (oldest.isPresent()) {
-            deleteEmptyFolders(CreatePaths.UPLOADED_SCHEMATICS_DIR, oldest.get());
+            deleteEmptyFolders(dir, oldest.get());
         }
     }
 }
