@@ -29,7 +29,8 @@ public record ConfigureSequencedPulseGeneratorPacket(BlockPos pos, Tag instructi
     public static void handle(ConfigureSequencedPulseGeneratorPacket packet, ServerPlayer player) {
         if (player.isSpectator() || !player.mayBuild())
             return;
-        if (!(packet.instructions() instanceof ListTag list))
+        if (!(packet.instructions() instanceof ListTag list)
+                || list.size() > SequencedPulseGeneratorBlockEntity.INSTRUCTION_CAPACITY)
             return;
         ServerLevel level = player.level();
         BlockPos pos = packet.pos();
