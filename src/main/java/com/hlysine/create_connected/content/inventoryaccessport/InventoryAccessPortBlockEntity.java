@@ -45,7 +45,7 @@ public class InventoryAccessPortBlockEntity extends SmartBlockEntity {
     public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         CapManipulationBehaviourBase.InterfaceProvider towardBlockFacing =
                 (w, p, s) -> new BlockFace(p, DirectedDirectionalBlock.getTargetDirection(s));
-        behaviours.add(observedInventory = new InvManipulationBehaviour(this, towardBlockFacing));
+        behaviours.add(observedInventory = new ConnectedInventoryBehaviour(this, towardBlockFacing));
     }
 
     public Container getItemCapability() {
