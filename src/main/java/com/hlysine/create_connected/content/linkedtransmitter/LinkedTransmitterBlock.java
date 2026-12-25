@@ -59,6 +59,8 @@ public interface LinkedTransmitterBlock {
             InteractionHand hand,
             BlockHitResult hitResult
     ) {
+        if (!player.mayBuild())
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (stack.is(Items.HONEYCOMB) && !state.getValue(BlockStateProperties.LOCKED)) {
             if (player instanceof ServerPlayer serverPlayer) {
                 CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, stack);
