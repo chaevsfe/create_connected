@@ -1,5 +1,6 @@
 package com.hlysine.create_connected.content.inventorybridge;
 
+import com.hlysine.create_connected.content.inventoryaccessport.ConnectedInventoryBehaviour;
 import com.hlysine.create_connected.content.inventoryaccessport.SeenVersion;
 import com.hlysine.create_connected.content.inventoryaccessport.StorageAwareHandler;
 import com.hlysine.create_connected.content.inventoryaccessport.WrappedItemHandler;
@@ -70,8 +71,8 @@ public class InventoryBridgeBlockEntity extends SmartBlockEntity implements Tran
                 (w, p, s) -> new BlockFace(p, InventoryBridgeBlock.getNegativeTarget(s));
         CapManipulationBehaviourBase.InterfaceProvider towardBlockFacing2 =
                 (w, p, s) -> new BlockFace(p, InventoryBridgeBlock.getPositiveTarget(s));
-        behaviours.add(negativeInventory = new InvManipulationBehaviour(this, towardBlockFacing1));
-        behaviours.add(positiveInventory = new InvManipulationBehaviour(this, towardBlockFacing2));
+        behaviours.add(negativeInventory = new ConnectedInventoryBehaviour(this, towardBlockFacing1));
+        behaviours.add(positiveInventory = new ConnectedInventoryBehaviour(this, towardBlockFacing2));
         behaviours.add(filters = new InventoryBridgeFilteringBehaviour(
                 this,
                 (facing, filter) -> {
